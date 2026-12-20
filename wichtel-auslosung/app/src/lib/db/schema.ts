@@ -49,6 +49,16 @@ Wen du beschenkst, siehst du hier:
 
 Bitte behalte es für dich.`;
 
+/** Vorlage für neue Events (der Spalten-Default bleibt für bestehende Datenbanken unverändert). */
+export const DRAW_TEMPLATE = `Hallo {{name}},
+
+die Wichtel-Auslosung für „{{event}}“ ist erfolgt (Budget: {{budget}}).
+
+Wen du beschenkst – und was sich die Person wünscht – siehst du hier:
+{{link}}
+
+Bitte behalte es für dich.`;
+
 export const DEFAULT_WISH_TEMPLATE = `Hallo {{name}},
 
 bald wird für „{{event}}“ gewichtelt (Budget: {{budget}}).
@@ -95,6 +105,8 @@ export const participants = sqliteTable(
     firstRevealedAt: integer('first_revealed_at', { mode: 'timestamp_ms' }),
     // Wunsch-Phase: eigener Link, über den die Person ihre Wünsche/Tipps einträgt
     wishTokenHash: text('wish_token_hash').unique(),
+    // Wunsch-Link verschlüsselt, damit er erneut kopiert werden kann (verrät keine Zuordnung). AAD = wish:<participantId>
+    wishTokenEnc: text('wish_token_enc'),
     wishInvitedAt: integer('wish_invited_at', { mode: 'timestamp_ms' }),
     wishInviteError: text('wish_invite_error'),
     wishUpdatedAt: integer('wish_updated_at', { mode: 'timestamp_ms' }),

@@ -8,7 +8,7 @@ import type { Channel } from '../db/schema';
 export const providers = { email: emailProvider, whatsapp_api: whatsappProvider };
 
 /** Manueller Versand: fertiger Text zum Kopieren, dazu ein wa.me-Link, falls eine Handynummer da ist. */
-export type ManualMessage = { name: string; text: string; wa: string | null };
+export type ManualMessage = { name: string; text: string; link: string; wa: string | null };
 
 export type DeliverResult =
   | { ok: true; manual?: Omit<ManualMessage, 'name'>; providerMessageId?: string }
@@ -18,7 +18,7 @@ export type DeliverResult =
 export async function deliver(channel: Channel, kind: MessageKind, to: Recipient, vars: TemplateVars, template: string): Promise<DeliverResult> {
   if (channel === 'wa_me') {
     const text = renderText(template, vars);
-    return { ok: true, manual: { text, wa: to.phone ? waMeLink(to.phone, text) : null } };
+    return { ok: true, manual: { text, link: vars.link, wa: to.phone ? waMeLink(to.phone, text) : null } };
   }
   const provider = providers[channel];
   const reason = provider.unavailable(kind);

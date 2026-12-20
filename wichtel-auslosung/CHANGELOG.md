@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.2.0
+
+- Statusliste: Wunsch-Link und Ziehungs-Link pro Person mit einem Klick kopieren.
+- Wunsch-Links bleiben stabil: erneutes Kopieren oder Senden liefert denselben Link (verschlüsselt gespeichert).
+  Für Personen, die vor 1.2.0 eingeladen wurden, entsteht beim nächsten Kopieren einmalig ein neuer Link.
+- Ziehungs-Link kopieren erzeugt bewusst einen neuen Link und macht den alten ungültig (mit Rückfrage).
+- Ergebnisliste nach dem Versand: zusätzlich „Nur Link kopieren“.
+- Warnung im Versand-Tab, wenn `public_url` fehlt.
+- Budget 0 wird als „ohne Vorgabe“ angezeigt statt „0,00 €“.
+- Neue Events: Nachrichtenvorlage weist darauf hin, dass die Wünsche auf der Seite stehen.
+- Handy-Ansicht: Statusliste, Badges und Navigation umbrechen sauber.
+- GitHub Actions auf aktuelle Versionen.
+
 ## 1.1.1
 
 - Fehlermeldungen in Formularen sind wieder sichtbar (z. B. Person ohne E-Mail und Handynummer) und werden ins Bild gescrollt.

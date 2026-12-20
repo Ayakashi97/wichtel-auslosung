@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { action, parseMoney, str } from '@/lib/action';
 import { db, t } from '@/lib/db';
+import { DRAW_TEMPLATE } from '@/lib/db/schema';
 import { audit } from '@/lib/audit';
 import { requirePermission } from '@/lib/auth';
 import { getEvent } from '@/lib/events';
@@ -23,7 +24,7 @@ export const createEvent = action(async (fd) => {
   const prev = previousEventId ? getEvent(previousEventId) : null;
   const rules = prev
     ? { noTwoCycles: prev.noTwoCycles, singleCycle: prev.singleCycle, historyYears: prev.historyYears, historyWeights: prev.historyWeights, messageTemplate: prev.messageTemplate, wishTemplate: prev.wishTemplate }
-    : {};
+    : { messageTemplate: DRAW_TEMPLATE };
   const copy = previousEventId && fd.get('copyParticipants') === 'on';
   const ev = db().transaction((tx) => {
     const created = tx.insert(t.events).values({ ...data, ...rules, budgetCents, previousEventId, createdBy: s.user.id }).returning().get();

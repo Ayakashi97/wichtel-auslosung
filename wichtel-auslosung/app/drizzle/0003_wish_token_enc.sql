@@ -1,0 +1,1 @@
+ALTER TABLE `participants` ADD `wish_token_enc` text;

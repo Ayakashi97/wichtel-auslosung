@@ -22,6 +22,13 @@
       "when": 1797800656890,
       "tag": "0002_history_weights",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1797801920553,
+      "tag": "0003_wish_token_enc",
+      "breakpoints": true
     }
   ]
 }

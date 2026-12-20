@@ -7,7 +7,7 @@ import { action, int, str, UserError } from '@/lib/action';
 import { db, t } from '@/lib/db';
 import { audit } from '@/lib/audit';
 import { requirePermission } from '@/lib/auth';
-import { newToken, sha256 } from '@/lib/crypto';
+import { decrypt, encrypt, newToken, sha256 } from '@/lib/crypto';
 import { env } from '@/lib/env';
 import { activeDraw, getEvent, listParticipants } from '@/lib/events';
 import { CHANNELS, type Channel } from '@/lib/db/schema';
@@ -146,14 +146,15 @@ export const sendWishInvites = action(async (fd) => {
   const failed: string[] = [];
   let sent = 0;
   for (const { p, person } of targets) {
-    const token = newToken();
+    // Wunsch-Link bleibt stabil: erneutes Senden/Kopieren macht einen schon verschickten Link nicht ungültig
+    const token = p.wishTokenEnc ? decrypt(p.wishTokenEnc, `wish:${p.id}`) : newToken();
     const res = await deliver(channel, 'wish', person, varsFor(ev, p, person.name, `${base}/r/w/${token}`), ev.wishTemplate);
     if (!res.ok) {
       d.update(t.participants).set({ wishInviteError: res.error }).where(eq(t.participants.id, p.id)).run();
       failed.push(person.name);
       continue;
     }
-    d.update(t.participants).set({ wishTokenHash: sha256(token), wishInvitedAt: new Date(), wishInviteError: null }).where(eq(t.participants.id, p.id)).run();
+    d.update(t.participants).set({ wishTokenHash: sha256(token), wishTokenEnc: encrypt(token, `wish:${p.id}`), wishInvitedAt: new Date(), wishInviteError: null }).where(eq(t.participants.id, p.id)).run();
     if (res.manual) links.push({ name: person.name, ...res.manual });
     else sent++;
   }

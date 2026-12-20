@@ -1,6 +1,6 @@
 'use client';
 
-import { ExternalLink, Send } from 'lucide-react';
+import { ExternalLink, Link, Send } from 'lucide-react';
 import { iconButtonClass } from '@/components/ui';
 import { ActionForm, CopyButton, SubmitButton } from '@/components/ui/client';
 import type { ActionState } from '@/lib/action';
@@ -46,6 +46,7 @@ export function SendForm({
                           <ExternalLink />
                         </a>
                       )}
+                      <CopyButton text={l.link} label="Nur Link kopieren" icon={<Link />} />
                       <CopyButton text={l.text} label="Nachricht kopieren" />
                     </div>
                     <details className="mt-1 text-[13px]">

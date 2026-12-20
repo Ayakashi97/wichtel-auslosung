@@ -116,7 +116,7 @@ const badgeTone = {
 
 export function Badge({ tone = 'gray', children }: { tone?: keyof typeof badgeTone; children: ReactNode }) {
   return (
-    <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${badgeTone[tone]}`}>
+    <span className={`inline-flex items-center whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ${badgeTone[tone]}`}>
       {children}
     </span>
   );

@@ -1,13 +1,15 @@
 import { eq } from 'drizzle-orm';
-import { Check, Eye, Gift, Pencil, Send } from 'lucide-react';
+import { AlertTriangle, Check, Eye, Gift, Link, Pencil, Send, Ticket } from 'lucide-react';
 import { db, t } from '@/lib/db';
 import { activeDraw, listParticipants } from '@/lib/events';
 import { channelOptions } from '@/lib/notify';
-import { Badge, Row, Section, TextArea, fmtDate } from '@/components/ui';
+import { Badge, Banner, Row, Section, TextArea, fmtDate } from '@/components/ui';
+import { env } from '@/lib/env';
 import { ActionForm, Sheet, SubmitButton } from '@/components/ui/client';
 import { saveTemplate, sendNotifications, sendWishInvites } from '../notify-actions';
 import { Preview } from './preview';
 import { SendForm } from './send-form';
+import { CopyLink } from './copy-link';
 import type { Ev } from './types';
 
 const STATUS = {
@@ -50,8 +52,16 @@ export function SendTab({ ev }: { ev: Ev }) {
   const drawChannels = channelOptions('draw');
   const wishes = parts.filter((x) => x.p.wishUpdatedAt).length;
 
+  const publicUrl = env().public_url;
   return (
     <>
+      {!publicUrl && (
+        <Banner icon={<AlertTriangle />}>
+          <strong>Keine öffentliche Adresse gesetzt.</strong> Links zeigen auf die Adresse, unter der du gerade angemeldet bist
+          – von unterwegs ist sie meist nicht erreichbar. Trage in den Add-on-Optionen <code>public_url</code> ein (z. B. deine
+          Proxy-Domain) und starte das Add-on neu.
+        </Banner>
+      )}
       <Section
         title="1 · Wünsche sammeln"
         footer={`Jede Person bekommt einen eigenen Link und trägt dort Wünsche und Tipps ein – am besten etwa eine Woche vor der Auslosung. Änderungen sind jederzeit möglich, die Ziehungs-Seite zeigt immer den aktuellen Stand. ${wishes}/${parts.length} haben Wünsche eingetragen.`}
@@ -93,8 +103,8 @@ export function SendTab({ ev }: { ev: Ev }) {
           const n = notes.get(p.id);
           const st = STATUS[n?.status ?? 'pending'];
           return (
-            <Row key={p.id}>
-              <div className="min-w-0 flex-1">
+            <Row key={p.id} className="flex-wrap">
+              <div className="min-w-0 flex-1 basis-full sm:basis-0">
                 <div className="flex flex-wrap items-center gap-1.5 font-medium">
                   <span className="mr-1">{person.name}</span>
                   {p.wishUpdatedAt ? <Badge tone="green">Wünsche da</Badge> : p.wishInvitedAt ? <Badge tone="blue">Eingeladen</Badge> : <Badge>Nicht eingeladen</Badge>}
@@ -108,14 +118,28 @@ export function SendTab({ ev }: { ev: Ev }) {
                   {n?.error && <span className="text-red"> · {n.error}</span>}
                 </div>
               </div>
-              <Sheet icon={<Gift />} label="Wunsch-Link senden" title={`Wunsch-Link an ${person.name}`}>
-                <SendForm action={sendWishInvites} eventId={ev.id} participantId={p.id} channels={wishChannels} label="Wunsch-Link senden" />
-              </Sheet>
-              {d && (
-                <Sheet icon={<Send />} label="Ziehung an diese Person senden" title={`Ziehung an ${person.name}`}>
-                  <SendForm action={sendNotifications} eventId={ev.id} participantId={p.id} channels={drawChannels} label="Ziehung senden" />
+              <div className="ml-auto flex shrink-0 items-center gap-1.5">
+                <CopyLink action={sendWishInvites} eventId={ev.id} participantId={p.id} icon={<Link />} label="Wunsch-Link kopieren" />
+                <Sheet icon={<Gift />} label="Wunsch-Link senden" title={`Wunsch-Link an ${person.name}`}>
+                  <SendForm action={sendWishInvites} eventId={ev.id} participantId={p.id} channels={wishChannels} label="Wunsch-Link senden" />
                 </Sheet>
-              )}
+                {d && (
+                  <>
+                    <span className="mx-1 h-5 w-px bg-separator" aria-hidden />
+                    <CopyLink
+                      action={sendNotifications}
+                      eventId={ev.id}
+                      participantId={p.id}
+                      icon={<Ticket />}
+                      label={n ? 'Neuen Ziehungs-Link kopieren (ersetzt den alten)' : 'Ziehungs-Link kopieren'}
+                      confirm={n ? `${person.name} hat schon einen Ziehungs-Link. Ein neuer macht den alten ungültig. Fortfahren?` : undefined}
+                    />
+                    <Sheet icon={<Send />} label="Ziehung an diese Person senden" title={`Ziehung an ${person.name}`}>
+                      <SendForm action={sendNotifications} eventId={ev.id} participantId={p.id} channels={drawChannels} label="Ziehung senden" />
+                    </Sheet>
+                  </>
+                )}
+              </div>
             </Row>
           );
         })}

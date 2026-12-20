@@ -143,11 +143,11 @@ export async function copyText(text: string): Promise<boolean> {
   return ok;
 }
 
-export function CopyButton({ text, label = 'Kopieren' }: { text: string; label?: string }) {
+export function CopyButton({ text, label = 'Kopieren', icon = <Copy /> }: { text: string; label?: string; icon?: ReactNode }) {
   const [state, setState] = useState<'idle' | 'done' | 'failed'>('idle');
   return (
     <IconButton
-      icon={state === 'done' ? <Check /> : state === 'failed' ? <X /> : <Copy />}
+      icon={state === 'done' ? <Check /> : state === 'failed' ? <X /> : icon}
       label={state === 'done' ? 'Kopiert' : state === 'failed' ? 'Kopieren nicht möglich – Text unten markieren' : label}
       variant={state === 'failed' ? 'danger' : 'plain'}
       size="sm"

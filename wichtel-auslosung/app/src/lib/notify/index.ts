@@ -7,13 +7,18 @@ import type { Channel } from '../db/schema';
 
 export const providers = { email: emailProvider, whatsapp_api: whatsappProvider };
 
-export type DeliverResult = { ok: true; link?: string; providerMessageId?: string } | { ok: false; error: string };
+/** Manueller Versand: fertiger Text zum Kopieren, dazu ein wa.me-Link, falls eine Handynummer da ist. */
+export type ManualMessage = { name: string; text: string; wa: string | null };
+
+export type DeliverResult =
+  | { ok: true; manual?: Omit<ManualMessage, 'name'>; providerMessageId?: string }
+  | { ok: false; error: string };
 
 /** Einheitlicher Versand über alle Kanäle. wa.me verschickt nichts, sondern liefert einen Link zurück. */
 export async function deliver(channel: Channel, kind: MessageKind, to: Recipient, vars: TemplateVars, template: string): Promise<DeliverResult> {
   if (channel === 'wa_me') {
-    if (!to.phone) return { ok: false, error: 'Keine Handynummer hinterlegt.' };
-    return { ok: true, link: waMeLink(to.phone, renderText(template, vars)) };
+    const text = renderText(template, vars);
+    return { ok: true, manual: { text, wa: to.phone ? waMeLink(to.phone, text) : null } };
   }
   const provider = providers[channel];
   const reason = provider.unavailable(kind);
@@ -25,5 +30,5 @@ export async function deliver(channel: Channel, kind: MessageKind, to: Recipient
 export const channelOptions = (kind: MessageKind) => [
   { key: 'email', label: 'E-Mail', disabled: providers.email.unavailable(kind) },
   { key: 'whatsapp_api', label: 'WhatsApp API', disabled: providers.whatsapp_api.unavailable(kind) },
-  { key: 'wa_me', label: 'wa.me-Link', disabled: null },
+  { key: 'wa_me', label: 'Manuell / wa.me', disabled: null },
 ];

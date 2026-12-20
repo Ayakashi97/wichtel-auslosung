@@ -79,8 +79,9 @@ Für Port 465 `smtp_secure` einschalten. Resend, Brevo, Mailbox.org usw. funktio
 
 ## WhatsApp
 
-- **wa.me-Link** (ohne Einrichtung): erzeugt pro Person einen Link, der WhatsApp mit fertiger Nachricht öffnet.
-  Du verschickst selbst, es gibt kein Ban-Risiko.
+- **Manuell / wa.me** (ohne Einrichtung): erzeugt pro Person die fertige Nachricht zum Kopieren – für jeden Messenger.
+  Mit Handynummer gibt es zusätzlich einen Button, der WhatsApp mit dem Text öffnet. Du verschickst selbst, es gibt
+  kein Ban-Risiko. Kopieren klappt auch über `http://` (ohne HTTPS).
 - **WhatsApp Cloud API** (optional): braucht ein Meta-Business-Konto, `whatsapp_token`, `whatsapp_phone_number_id`
   und ein **freigegebenes Message-Template**. Ohne Template stellt Meta keine Nachrichten zu, die du selbst
   beginnst. Das Template braucht genau vier Body-Parameter in dieser Reihenfolge:

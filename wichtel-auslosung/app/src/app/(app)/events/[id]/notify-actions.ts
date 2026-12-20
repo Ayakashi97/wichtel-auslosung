@@ -11,7 +11,7 @@ import { newToken, sha256 } from '@/lib/crypto';
 import { env } from '@/lib/env';
 import { activeDraw, getEvent, listParticipants } from '@/lib/events';
 import { CHANNELS, type Channel } from '@/lib/db/schema';
-import { deliver, providers } from '@/lib/notify';
+import { deliver, providers, type ManualMessage } from '@/lib/notify';
 import { renderText, type TemplateVars } from '@/lib/notify/template';
 import { fmtMoney } from '@/lib/format';
 
@@ -75,7 +75,7 @@ export const sendNotifications = action(async (fd) => {
   const targets = listParticipants(ev.id).filter(({ p }) => (only ? p.id === only : !['sent', 'manual_link_generated'].includes(existing.get(p.id)?.status ?? '')));
   if (!targets.length) throw new UserError('Alle sind bereits benachrichtigt. Einzelne Personen lassen sich in der Tabelle erneut senden.');
 
-  const links: { name: string; link: string }[] = [];
+  const links: ManualMessage[] = [];
   let sent = 0;
   const failed: string[] = [];
 
@@ -98,9 +98,9 @@ export const sendNotifications = action(async (fd) => {
       continue;
     }
     d.update(t.participants).set({ revealTokenHash: sha256(token), firstRevealedAt: null }).where(eq(t.participants.id, p.id)).run();
-    if (res.link) {
+    if (res.manual) {
       record('manual_link_generated', null);
-      links.push({ name: person.name, link: res.link });
+      links.push({ name: person.name, ...res.manual });
       audit('MANUAL_LINK_GENERATED', { userId: s.user.id, eventId: ev.id, details: { participantId: p.id } });
     } else {
       record('sent', null, res.providerMessageId ?? null);
@@ -122,7 +122,7 @@ export const sendNotifications = action(async (fd) => {
   return summary(sent, links, failed);
 });
 
-function summary(sent: number, links: { name: string; link: string }[], failed: string[]) {
+function summary(sent: number, links: ManualMessage[], failed: string[]) {
   const parts = [sent && `${sent} verschickt`, links.length && `${links.length} Links erzeugt`, failed.length && `fehlgeschlagen: ${failed.join(', ')}`].filter(Boolean);
   return failed.length && !sent && !links.length
     ? { error: parts.join(' · ') }
@@ -142,7 +142,7 @@ export const sendWishInvites = action(async (fd) => {
   if (!targets.length) throw new UserError('Alle sind bereits eingeladen. Einzelne Personen lassen sich in der Liste erneut einladen.');
   const base = await baseUrl();
   const d = db();
-  const links: { name: string; link: string }[] = [];
+  const links: ManualMessage[] = [];
   const failed: string[] = [];
   let sent = 0;
   for (const { p, person } of targets) {
@@ -154,7 +154,7 @@ export const sendWishInvites = action(async (fd) => {
       continue;
     }
     d.update(t.participants).set({ wishTokenHash: sha256(token), wishInvitedAt: new Date(), wishInviteError: null }).where(eq(t.participants.id, p.id)).run();
-    if (res.link) links.push({ name: person.name, link: res.link });
+    if (res.manual) links.push({ name: person.name, ...res.manual });
     else sent++;
   }
   audit('WISH_INVITES_SENT', { userId: s.user.id, eventId: ev.id, details: { channel, sent, links: links.length, failed: failed.length } });

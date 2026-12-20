@@ -1,12 +1,13 @@
 'use client';
 
-import { createContext, useActionState, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { createContext, startTransition, useActionState, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useFormStatus } from 'react-dom';
 import { Check, Copy, Loader2, X } from 'lucide-react';
 import { IconButton, type Variant } from './index';
 import type { ActionState } from '@/lib/action';
 
 const SheetCtx = createContext<() => void>(() => {});
+const PendingCtx = createContext(false);
 
 /** Modales Sheet (native <dialog>) mit Icon-Trigger. */
 export function Sheet({
@@ -56,7 +57,8 @@ export function Sheet({
 }
 
 export function SubmitButton({ icon, label, variant = 'primary' }: { icon: ReactNode; label: string; variant?: Variant }) {
-  const { pending } = useFormStatus();
+  const formStatus = useFormStatus();
+  const pending = useContext(PendingCtx) || formStatus.pending;
   return (
     <IconButton
       type="submit"
@@ -85,16 +87,26 @@ export function ActionForm({
   keepOpen?: boolean;
   render?: (state: ActionState) => ReactNode;
 }) {
-  const [state, formAction] = useActionState(action, {});
+  const [state, formAction, pending] = useActionState(action, {});
   const close = useContext(SheetCtx);
+  const errorRef = useRef<HTMLParagraphElement>(null);
   useEffect(() => {
     if (state.ok && !keepOpen) close();
+    if (state.error) errorRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }, [state, keepOpen, close]);
   return (
-    <form action={formAction} className={className}>
-      {children}
+    <form
+      className={className}
+      // Nicht über das action-Prop: React 19 leert danach das Formular – bei Fehlern wären die Eingaben weg
+      onSubmit={(e) => {
+        e.preventDefault();
+        const fd = new FormData(e.currentTarget, (e.nativeEvent as SubmitEvent).submitter);
+        startTransition(() => formAction(fd));
+      }}
+    >
+      <PendingCtx.Provider value={pending}>{children}</PendingCtx.Provider>
       {state.error && (
-        <p role="alert" className="mt-3 rounded-lg bg-red/12 px-3 py-2 text-[14px] text-red">
+        <p ref={errorRef} role="alert" className="mt-3 rounded-lg bg-red/12 px-3 py-2 text-[14px] text-red">
           {state.error}
         </p>
       )}
@@ -108,17 +120,40 @@ export function ActionForm({
   );
 }
 
+/** Kopieren mit Fallback: navigator.clipboard gibt es nur über HTTPS/localhost, nicht unter http://homeassistant.local:3000. */
+export async function copyText(text: string): Promise<boolean> {
+  try {
+    if (window.isSecureContext && navigator.clipboard) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {}
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.setAttribute('readonly', '');
+  ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+  // im offenen <dialog> anhängen, sonst blockiert der modale Fokus die Auswahl
+  (document.querySelector('dialog[open]') ?? document.body).appendChild(ta);
+  ta.select();
+  let ok = false;
+  try {
+    ok = document.execCommand('copy');
+  } catch {}
+  ta.remove();
+  return ok;
+}
+
 export function CopyButton({ text, label = 'Kopieren' }: { text: string; label?: string }) {
-  const [done, setDone] = useState(false);
+  const [state, setState] = useState<'idle' | 'done' | 'failed'>('idle');
   return (
     <IconButton
-      icon={done ? <Check /> : <Copy />}
-      label={done ? 'Kopiert' : label}
+      icon={state === 'done' ? <Check /> : state === 'failed' ? <X /> : <Copy />}
+      label={state === 'done' ? 'Kopiert' : state === 'failed' ? 'Kopieren nicht möglich – Text unten markieren' : label}
+      variant={state === 'failed' ? 'danger' : 'plain'}
       size="sm"
       onClick={async () => {
-        await navigator.clipboard.writeText(text);
-        setDone(true);
-        setTimeout(() => setDone(false), 1500);
+        setState((await copyText(text)) ? 'done' : 'failed');
+        setTimeout(() => setState('idle'), 2500);
       }}
     />
   );

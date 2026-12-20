@@ -4,6 +4,7 @@ import { ExternalLink, Send } from 'lucide-react';
 import { iconButtonClass } from '@/components/ui';
 import { ActionForm, CopyButton, SubmitButton } from '@/components/ui/client';
 import type { ActionState } from '@/lib/action';
+import type { ManualMessage } from '@/lib/notify';
 
 export type ChannelOption = { key: string; label: string; disabled: string | null };
 
@@ -27,22 +28,30 @@ export function SendForm({
       keepOpen
       className="space-y-3"
       render={(s) => {
-        const links = s.data as { name: string; link: string }[] | undefined;
+        const links = s.data as ManualMessage[] | undefined;
         return (
           <>
             {s.ok && <p role="status" className="mt-3 rounded-lg bg-green/12 px-3 py-2 text-[14px]">{s.ok}</p>}
             {links && (
               <div className="mt-3 overflow-hidden rounded-xl bg-card">
                 <p className="px-4 pt-3 text-[13px] text-label-2">
-                  Öffnet WhatsApp mit fertiger Nachricht. Der Link wird nur jetzt angezeigt. Der persönliche Link zeigt beim Öffnen, ob er schon einmal geöffnet wurde.
+                  Nachricht kopieren und in einen beliebigen Messenger einfügen – oder direkt in WhatsApp öffnen. Die Links werden nur jetzt angezeigt.
                 </p>
                 {links.map((l) => (
-                  <div key={l.name} className="flex items-center gap-2 border-t border-separator px-4 py-2 first-of-type:border-0">
-                    <span className="flex-1 font-medium">{l.name}</span>
-                    <a href={l.link} target="_blank" rel="noreferrer noopener" aria-label={`WhatsApp für ${l.name} öffnen`} data-tip="In WhatsApp öffnen" className={iconButtonClass('plain', 'sm')}>
-                      <ExternalLink />
-                    </a>
-                    <CopyButton text={l.link} label="Link kopieren" />
+                  <div key={l.name} className="border-t border-separator px-4 py-2 first-of-type:border-0">
+                    <div className="flex items-center gap-2">
+                      <span className="flex-1 font-medium">{l.name}</span>
+                      {l.wa && (
+                        <a href={l.wa} target="_blank" rel="noreferrer noopener" aria-label={`WhatsApp für ${l.name} öffnen`} data-tip="In WhatsApp öffnen" className={iconButtonClass('plain', 'sm')}>
+                          <ExternalLink />
+                        </a>
+                      )}
+                      <CopyButton text={l.text} label="Nachricht kopieren" />
+                    </div>
+                    <details className="mt-1 text-[13px]">
+                      <summary className="cursor-pointer text-label-2">Text anzeigen</summary>
+                      <textarea readOnly value={l.text} aria-label={`Nachricht für ${l.name}`} className="mt-1 h-32 w-full rounded-lg bg-fill p-2 text-[13px]" onFocus={(e) => e.currentTarget.select()} />
+                    </details>
                   </div>
                 ))}
               </div>

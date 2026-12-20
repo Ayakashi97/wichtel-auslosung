@@ -1,0 +1,125 @@
+import { eq } from 'drizzle-orm';
+import { Check, Eye, Gift, Pencil, Send } from 'lucide-react';
+import { db, t } from '@/lib/db';
+import { activeDraw, listParticipants } from '@/lib/events';
+import { channelOptions } from '@/lib/notify';
+import { Badge, Row, Section, TextArea, fmtDate } from '@/components/ui';
+import { ActionForm, Sheet, SubmitButton } from '@/components/ui/client';
+import { saveTemplate, sendNotifications, sendWishInvites } from '../notify-actions';
+import { Preview } from './preview';
+import { SendForm } from './send-form';
+import type { Ev } from './types';
+
+const STATUS = {
+  pending: { label: 'Ziehung offen', tone: 'gray' },
+  sent: { label: 'Ziehung gesendet', tone: 'green' },
+  failed: { label: 'Versand fehlgeschlagen', tone: 'red' },
+  manual_link_generated: { label: 'Ziehungs-Link erzeugt', tone: 'blue' },
+} as const;
+const CHANNEL_LABEL = { email: 'E-Mail', whatsapp_api: 'WhatsApp API', wa_me: 'wa.me' };
+
+function TemplateSheet({ ev, kind }: { ev: Ev; kind: 'draw' | 'wish' }) {
+  return (
+    <Sheet icon={<Pencil />} label="Vorlage bearbeiten" title={kind === 'wish' ? 'Vorlage: Wunsch-Einladung' : 'Vorlage: Auslosung'}>
+      <ActionForm action={saveTemplate} className="space-y-3">
+        <input type="hidden" name="eventId" value={ev.id} />
+        <input type="hidden" name="kind" value={kind} />
+        <TextArea
+          label="Text"
+          name="template"
+          defaultValue={kind === 'wish' ? ev.wishTemplate : ev.messageTemplate}
+          className="min-h-56"
+          required
+          hint={
+            kind === 'wish'
+              ? 'Platzhalter: {{name}}, {{event}}, {{budget}}, {{link}} (Link zur Wunsch-Seite).'
+              : 'Platzhalter: {{name}}, {{event}}, {{budget}}, {{link}}. Die gezogene Person steht nie im Text – nur hinter dem Link.'
+          }
+        />
+        <div className="flex justify-end"><SubmitButton icon={<Check />} label="Vorlage speichern" /></div>
+      </ActionForm>
+    </Sheet>
+  );
+}
+
+export function SendTab({ ev }: { ev: Ev }) {
+  const d = activeDraw(ev.id);
+  const parts = listParticipants(ev.id);
+  const notes = new Map(d ? db().select().from(t.notifications).where(eq(t.notifications.drawId, d.id)).all().map((n) => [n.participantId, n]) : []);
+  const wishChannels = channelOptions('wish');
+  const drawChannels = channelOptions('draw');
+  const wishes = parts.filter((x) => x.p.wishUpdatedAt).length;
+
+  return (
+    <>
+      <Section
+        title="1 · Wünsche sammeln"
+        footer={`Jede Person bekommt einen eigenen Link und trägt dort Wünsche und Tipps ein – am besten etwa eine Woche vor der Auslosung. Änderungen sind jederzeit möglich, die Ziehungs-Seite zeigt immer den aktuellen Stand. ${wishes}/${parts.length} haben Wünsche eingetragen.`}
+        actions={
+          <>
+            <Sheet icon={<Eye />} label="Vorschau" title="Vorschau: Wunsch-Einladung">
+              <Preview eventId={ev.id} kind="wish" />
+            </Sheet>
+            <TemplateSheet ev={ev} kind="wish" />
+          </>
+        }
+      >
+        <div className="p-4"><SendForm action={sendWishInvites} eventId={ev.id} channels={wishChannels} label="Wunsch-Links an alle Nicht-Eingeladenen senden" /></div>
+      </Section>
+
+      <Section
+        title="2 · Auslosung verschicken"
+        footer="Ein neuer Versand an eine Person ersetzt ihren bisherigen Link. Fehlgeschlagene Versuche lassen alte Links gültig."
+        actions={
+          <>
+            <Sheet icon={<Eye />} label="Vorschau" title="Vorschau: Auslosung">
+              <Preview eventId={ev.id} kind="draw" />
+            </Sheet>
+            <TemplateSheet ev={ev} kind="draw" />
+          </>
+        }
+      >
+        <div className="p-4">
+          {d ? (
+            <SendForm action={sendNotifications} eventId={ev.id} channels={drawChannels} label="An alle Offenen senden" />
+          ) : (
+            <p className="text-[14px] text-label-2">Möglich, sobald ausgelost wurde.</p>
+          )}
+        </div>
+      </Section>
+
+      <Section title="Status">
+        {parts.map(({ p, person }) => {
+          const n = notes.get(p.id);
+          const st = STATUS[n?.status ?? 'pending'];
+          return (
+            <Row key={p.id}>
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-1.5 font-medium">
+                  <span className="mr-1">{person.name}</span>
+                  {p.wishUpdatedAt ? <Badge tone="green">Wünsche da</Badge> : p.wishInvitedAt ? <Badge tone="blue">Eingeladen</Badge> : <Badge>Nicht eingeladen</Badge>}
+                  {d && <Badge tone={st.tone}>{st.label}</Badge>}
+                  {p.firstRevealedAt && <Badge tone="green">Ziehung geöffnet</Badge>}
+                </div>
+                <div className="truncate text-[12px] text-label-2">
+                  {p.wishInviteError && <span className="text-red">Einladung: {p.wishInviteError} · </span>}
+                  {p.wishUpdatedAt && `Wünsche vom ${fmtDate(p.wishUpdatedAt)} · `}
+                  {n ? `Ziehung per ${CHANNEL_LABEL[n.channel]} · ${fmtDate(n.updatedAt)}` : d ? 'Ziehung noch nicht versendet' : ''}
+                  {n?.error && <span className="text-red"> · {n.error}</span>}
+                </div>
+              </div>
+              <Sheet icon={<Gift />} label="Wunsch-Link senden" title={`Wunsch-Link an ${person.name}`}>
+                <SendForm action={sendWishInvites} eventId={ev.id} participantId={p.id} channels={wishChannels} label="Wunsch-Link senden" />
+              </Sheet>
+              {d && (
+                <Sheet icon={<Send />} label="Ziehung an diese Person senden" title={`Ziehung an ${person.name}`}>
+                  <SendForm action={sendNotifications} eventId={ev.id} participantId={p.id} channels={drawChannels} label="Ziehung senden" />
+                </Sheet>
+              )}
+            </Row>
+          );
+        })}
+      </Section>
+    </>
+  );
+}

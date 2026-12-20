@@ -1,0 +1,36 @@
+name: Wichtel-Auslosung
+version: "1.0.0"
+slug: wichtel_auslosung
+description: Wichteln blind auslosen – mit Vorjahres-Historie, E-Mail und WhatsApp.
+url: https://github.com/Ayakashi97/wichtel-auslosung
+arch:
+  - amd64
+  - aarch64
+image: ghcr.io/ayakashi97/wichtel-auslosung-{arch}
+startup: application
+boot: auto
+ports:
+  3000/tcp: 3000
+ports_description:
+  3000/tcp: Weboberfläche
+webui: http://[HOST]:[PORT:3000]
+watchdog: tcp://[HOST]:[PORT:3000]
+# SQLite-Datei bleibt konsistent: HA stoppt das Add-on während des Backups
+backup: cold
+options:
+  audit_mode_minutes: 10
+schema:
+  public_url: url?
+  audit_mode_minutes: int(1,120)
+  smtp_host: str?
+  smtp_port: port?
+  smtp_secure: bool?
+  smtp_user: str?
+  smtp_password: password?
+  smtp_from: str?
+  whatsapp_token: password?
+  whatsapp_phone_number_id: str?
+  whatsapp_template_name: str?
+  whatsapp_wish_template_name: str?
+  whatsapp_template_lang: str?
+  encryption_key: password?

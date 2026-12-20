@@ -1,0 +1,39 @@
+configuration:
+  public_url:
+    name: Öffentliche URL
+    description: Basis für die persönlichen Links, z. B. https://wichteln.example.com. Nur der Pfad /r/ muss von außen erreichbar sein.
+  audit_mode_minutes:
+    name: Audit-Modus (Minuten)
+    description: Wie lange der Audit-Modus nach der Passwortbestätigung aktiv bleibt.
+  smtp_host:
+    name: SMTP-Server
+  smtp_port:
+    name: SMTP-Port
+  smtp_secure:
+    name: SMTP über TLS (Port 465)
+    description: Aus = STARTTLS (Port 587).
+  smtp_user:
+    name: SMTP-Benutzer
+  smtp_password:
+    name: SMTP-Passwort
+  smtp_from:
+    name: Absender
+    description: z. B. Wichteln <wichteln@example.com>
+  whatsapp_token:
+    name: WhatsApp Cloud API Token
+  whatsapp_phone_number_id:
+    name: WhatsApp Phone Number ID
+  whatsapp_template_name:
+    name: WhatsApp-Template
+    description: Freigegebenes Template mit 4 Body-Parametern (Name, Event, Budget, Link).
+  whatsapp_wish_template_name:
+    name: WhatsApp-Template für Wunsch-Einladung
+    description: Zweites freigegebenes Template mit denselben 4 Parametern (Link = Wunsch-Seite).
+  whatsapp_template_lang:
+    name: Template-Sprache
+    description: z. B. de
+  encryption_key:
+    name: Verschlüsselungsschlüssel
+    description: Optional, 32 Byte base64. Leer = wird automatisch in /data/encryption.key erzeugt.
+network:
+  3000/tcp: Weboberfläche

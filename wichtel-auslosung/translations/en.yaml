@@ -1,0 +1,34 @@
+configuration:
+  public_url:
+    name: Public URL
+    description: Base URL for the personal links. Only the /r/ path needs to be reachable from outside.
+  audit_mode_minutes:
+    name: Audit mode (minutes)
+  smtp_host:
+    name: SMTP host
+  smtp_port:
+    name: SMTP port
+  smtp_secure:
+    name: SMTP over TLS (port 465)
+  smtp_user:
+    name: SMTP user
+  smtp_password:
+    name: SMTP password
+  smtp_from:
+    name: Sender
+  whatsapp_token:
+    name: WhatsApp Cloud API token
+  whatsapp_phone_number_id:
+    name: WhatsApp phone number ID
+  whatsapp_template_name:
+    name: WhatsApp template
+    description: Approved template with 4 body parameters (name, event, budget, link).
+  whatsapp_wish_template_name:
+    name: WhatsApp template for wish invitation
+  whatsapp_template_lang:
+    name: Template language
+  encryption_key:
+    name: Encryption key
+    description: Optional, 32 bytes base64. Empty = generated in /data/encryption.key.
+network:
+  3000/tcp: Web interface

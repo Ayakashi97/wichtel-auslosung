@@ -164,17 +164,19 @@ export const runDraw = action(async (fd) => {
 
   const parts = listParticipants(eventId);
   const seed = crypto.randomBytes(16).toString('hex');
+  const history = buildHistory(ev);
   const res = draw({
     ids: parts.map((x) => x.p.id),
     names: Object.fromEntries(parts.map((x) => [x.p.id, x.person.name])),
     forbidden: forbiddenPairs(eventId),
-    history: buildHistory(ev),
+    history,
     noTwoCycles: ev.noTwoCycles,
     singleCycle: ev.singleCycle,
     weights: ev.historyWeights,
     seed,
   });
   if (!res.ok) throw new UserError(res.error);
+  const lastYear = history.filter((h) => h.age === 1).length;
   // Bijektion prüfen, bevor verschlüsselt wird (die DB kann es wegen Verschlüsselung nicht)
   const receivers = new Set(res.pairs.map(([, r]) => r));
   if (receivers.size !== parts.length || res.pairs.some(([g, r]) => g === r)) throw new Error('Interner Fehler: ungültige Zuordnung');
@@ -183,7 +185,7 @@ export const runDraw = action(async (fd) => {
     tx.update(t.draws).set({ active: false }).where(eq(t.draws.eventId, eventId)).run();
     const d = tx
       .insert(t.draws)
-      .values({ eventId, algorithmVersion: ALGORITHM_VERSION, phase: res.phase, repeatCount: res.repeatCount, createdBy: s.user.id })
+      .values({ eventId, algorithmVersion: ALGORITHM_VERSION, phase: res.phase, repeatCount: res.repeatCount, historyPairs: history.length, createdBy: s.user.id })
       .returning()
       .get();
     tx.update(t.draws).set({ seedEnc: encrypt(seed, `seed:${d.id}`) }).where(eq(t.draws.id, d.id)).run();
@@ -193,13 +195,15 @@ export const runDraw = action(async (fd) => {
     tx.update(t.events).set({ status: 'drawn' }).where(eq(t.events.id, eventId)).run();
     return d.id;
   });
-  audit('DRAW_CREATED', { userId: s.user.id, eventId, details: { drawId, phase: res.phase, repeatCount: res.repeatCount, replacing } });
+  audit('DRAW_CREATED', { userId: s.user.id, eventId, details: { drawId, phase: res.phase, repeatCount: res.repeatCount, historyPairs: history.length, lastYearPairs: lastYear, replacing } });
   revalidatePath(`/events/${eventId}`);
   return {
     ok:
       res.repeatCount > 0
         ? `Ausgelost. Achtung: ${res.repeatCount} Vorjahres-Paar(e) waren mit diesen Regeln unvermeidbar.`
-        : 'Ausgelost – ohne Vorjahres-Wiederholung.',
+        : history.length
+          ? `Ausgelost – ${history.length} Paare aus der Historie berücksichtigt, keine Vorjahres-Wiederholung.`
+          : 'Ausgelost – ohne Historie (kein ausgelostes Vorjahr).',
   };
 });
 

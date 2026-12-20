@@ -143,6 +143,8 @@ export const draws = sqliteTable(
     seedEnc: text('seed_enc'), // verschlüsselt: Seed + Klartext-Teilnehmer würden die Ziehung verraten
     phase: text('phase', { enum: ['sampling', 'backtracking'] }).notNull(),
     repeatCount: integer('repeat_count').notNull().default(0),
+    // Anzahl Paare aus der Vorjahres-Kette, die beim Losen bekannt waren (null = vor 1.2.1 ausgelost)
+    historyPairs: integer('history_pairs'),
     createdBy: integer('created_by').references(() => users.id, { onDelete: 'set null' }),
     createdAt: createdAt(),
   },

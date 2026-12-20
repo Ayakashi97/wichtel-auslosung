@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.1
+
+- Auslosung zeigt vorher an, wie viele Paare aus der Historie berücksichtigt werden – und warnt, wenn das Vorjahr
+  noch nicht ausgelost ist, kein Vorjahr gewählt ist oder die Personen im Vorjahr nicht wiedererkannt werden.
+- Nach dem Losen steht da, ob mit oder ohne Historie gelost wurde (bisher hieß es immer „ohne Wiederholung“).
+- Warnung beim Neu-Auslosen, wenn ein Folge-Event diese Zuordnung schon als Vorjahr genutzt hat.
+
 ## 1.2.0
 
 - Statusliste: Wunsch-Link und Ziehungs-Link pro Person mit einem Klick kopieren.

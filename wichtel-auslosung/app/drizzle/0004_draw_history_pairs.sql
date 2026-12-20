@@ -1,0 +1,1 @@
+ALTER TABLE `draws` ADD `history_pairs` integer;

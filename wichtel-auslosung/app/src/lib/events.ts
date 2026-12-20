@@ -92,6 +92,25 @@ export function previousChain(ev: { id: number; previousEventId: number | null }
  * Historie für ein Event: aktive Ziehungen entlang der Vorjahres-Kette (bis `historyYears` Glieder),
  * entschlüsselt und über die Person auf die aktuellen Teilnehmenden abgebildet. age 1 = direktes Vorjahr.
  */
+/** Was die Historie für dieses Event hergibt – für die Anzeige vor und nach dem Losen. */
+export function historyInfo(ev: { id: number; historyYears: number; previousEventId: number | null }) {
+  const chain = ev.historyYears > 0 ? previousChain(ev, ev.historyYears) : [];
+  const edges = buildHistory(ev);
+  const prev = ev.previousEventId ? db().select().from(t.events).where(eq(t.events.id, ev.previousEventId)).get() : undefined;
+  const current = new Set(db().select().from(t.participants).where(eq(t.participants.eventId, ev.id)).all().map((p) => p.personId));
+  const inPrev = prev ? db().select().from(t.participants).where(eq(t.participants.eventId, prev.id)).all().filter((p) => current.has(p.personId)).length : 0;
+  const successors = db().select().from(t.events).where(eq(t.events.previousEventId, ev.id)).all().filter((e) => activeDraw(e.id));
+  return {
+    enabled: ev.historyYears > 0,
+    prev: prev ? { name: prev.name, drawn: !!activeDraw(prev.id), sharedPeople: inPrev } : null,
+    drawnEvents: chain.filter((e) => activeDraw(e.id)).length,
+    pairs: edges.length,
+    lastYearPairs: edges.filter((e) => e.age === 1).length,
+    people: current.size,
+    drawnSuccessors: successors.map((e) => e.name),
+  };
+}
+
 export function buildHistory(ev: { id: number; historyYears: number; previousEventId: number | null }): HistoryEdge[] {
   if (ev.historyYears <= 0) return [];
   const d = db();

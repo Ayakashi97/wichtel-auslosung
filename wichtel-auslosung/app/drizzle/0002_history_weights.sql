@@ -1,0 +1,1 @@
+ALTER TABLE `events` ADD `history_weights` text DEFAULT '{"strictLastYear":true,"byAge":[1,25,63,81,91],"perRepeat":50}' NOT NULL;

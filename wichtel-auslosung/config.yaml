@@ -1,5 +1,5 @@
 name: Wichtel-Auslosung
-version: "1.0.0"
+version: "1.1.0"
 slug: wichtel_auslosung
 description: Wichteln blind auslosen – mit Vorjahres-Historie, E-Mail und WhatsApp.
 url: https://github.com/Ayakashi97/wichtel-auslosung
@@ -7,14 +7,11 @@ arch:
   - amd64
   - aarch64
 image: ghcr.io/ayakashi97/wichtel-auslosung-{arch}
-startup: application
-boot: auto
 ports:
   3000/tcp: 3000
 ports_description:
   3000/tcp: Weboberfläche
 webui: http://[HOST]:[PORT:3000]
-watchdog: tcp://[HOST]:[PORT:3000]
 # SQLite-Datei bleibt konsistent: HA stoppt das Add-on während des Backups
 backup: cold
 options:

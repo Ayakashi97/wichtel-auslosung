@@ -19,10 +19,14 @@ export const createEvent = action(async (fd) => {
     .parse({ name: str(fd, 'name'), year: str(fd, 'year') });
   const budgetCents = parseMoney(str(fd, 'budget')) ?? 0;
   const previousEventId = Number(fd.get('previousEventId')) || null;
-  if (previousEventId) getEvent(previousEventId);
+  // Regeln und Wahrscheinlichkeiten vom Vorjahr übernehmen
+  const prev = previousEventId ? getEvent(previousEventId) : null;
+  const rules = prev
+    ? { noTwoCycles: prev.noTwoCycles, singleCycle: prev.singleCycle, historyYears: prev.historyYears, historyWeights: prev.historyWeights, messageTemplate: prev.messageTemplate, wishTemplate: prev.wishTemplate }
+    : {};
   const copy = previousEventId && fd.get('copyParticipants') === 'on';
   const ev = db().transaction((tx) => {
-    const created = tx.insert(t.events).values({ ...data, budgetCents, previousEventId, createdBy: s.user.id }).returning().get();
+    const created = tx.insert(t.events).values({ ...data, ...rules, budgetCents, previousEventId, createdBy: s.user.id }).returning().get();
     if (copy) copyParticipants(tx, previousEventId, created.id);
     return created;
   });

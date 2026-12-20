@@ -1,5 +1,6 @@
 import { sqliteTable, integer, text, uniqueIndex, index, type AnySQLiteColumn } from 'drizzle-orm/sqlite-core';
 import { sql } from 'drizzle-orm';
+import { DEFAULT_WEIGHTS, type HistoryWeights } from '../draw/algorithm';
 
 const id = () => integer('id').primaryKey({ autoIncrement: true });
 const createdAt = () =>
@@ -67,6 +68,7 @@ export const events = sqliteTable('events', {
   noTwoCycles: integer('no_two_cycles', { mode: 'boolean' }).notNull().default(false),
   singleCycle: integer('single_cycle', { mode: 'boolean' }).notNull().default(false),
   historyYears: integer('history_years').notNull().default(99), // 99 = ganze Kette
+  historyWeights: text('history_weights', { mode: 'json' }).$type<HistoryWeights>().notNull().default(DEFAULT_WEIGHTS),
   /** Verweis auf das Vorjahres-Event (2026 → 2025 → 2024 …). Die Historie folgt dieser Kette. */
   previousEventId: integer('previous_event_id').references((): AnySQLiteColumn => events.id, { onDelete: 'set null' }),
   messageTemplate: text('message_template').notNull().default(DEFAULT_TEMPLATE),

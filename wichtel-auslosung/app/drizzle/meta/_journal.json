@@ -15,6 +15,13 @@
       "when": 1797765446682,
       "tag": "0001_audit_append_only",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1797800656890,
+      "tag": "0002_history_weights",
+      "breakpoints": true
     }
   ]
 }

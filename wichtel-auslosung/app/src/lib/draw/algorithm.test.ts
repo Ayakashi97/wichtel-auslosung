@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { draw, historyWeight, type DrawInput } from './algorithm';
+import { DEFAULT_WEIGHTS, draw, pairWeight, type DrawInput } from './algorithm';
 import { simulate } from './simulate';
 
 const seed = () => crypto.randomBytes(16).toString('hex');
@@ -125,11 +125,24 @@ describe('draw', () => {
 });
 
 describe('Abklingen älterer Paare', () => {
-  it('Gewicht steigt mit dem Alter Richtung normal', () => {
-    expect(historyWeight(1)).toBeLessThan(0.05);
-    expect(historyWeight(2)).toBeCloseTo(0.25);
-    expect(historyWeight(3)).toBeCloseTo(0.625);
-    expect(historyWeight(6)).toBeGreaterThan(0.95);
+  it('Gewicht steigt mit dem Alter Richtung normal, Mehrfach-Paare werden seltener', () => {
+    expect(pairWeight([1])).toBeCloseTo(0.01);
+    expect(pairWeight([2])).toBeCloseTo(0.25);
+    expect(pairWeight([3])).toBeCloseTo(0.63);
+    expect(pairWeight([9])).toBeCloseTo(0.91);
+    expect(pairWeight([2, 4])).toBeCloseTo(0.125); // jüngstes Vorkommen zählt, zweites × 50 %
+    expect(pairWeight([3], { ...DEFAULT_WEIGHTS, byAge: [1, 25, 100, 100, 100] })).toBe(1);
+  });
+
+  it('erlaubt Vorjahres-Paare nur gewichtet, wenn „strikt“ aus ist', () => {
+    const ids = [1, 2, 3, 4];
+    const weights = { ...DEFAULT_WEIGHTS, strictLastYear: false, byAge: [100, 100, 100, 100, 100] as [number, number, number, number, number] };
+    let hits = 0;
+    for (let r = 0; r < 2000; r++) {
+      const res = draw({ ids, forbidden: [], history: [{ giver: 1, receiver: 2, age: 1 }], noTwoCycles: false, singleCycle: false, seed: seed(), weights });
+      if (res.ok && new Map(res.pairs).get(1) === 2) hits++;
+    }
+    expect(hits / 2000).toBeGreaterThan(0.2); // ≈ 1/3 wie ohne Historie
   });
 
   it('macht ein Paar von vor 2 Jahren seltener, eins von vor 5 Jahren fast normal', () => {

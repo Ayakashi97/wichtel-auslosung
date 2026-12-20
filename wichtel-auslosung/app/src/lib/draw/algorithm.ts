@@ -19,19 +19,33 @@ export interface DrawInput {
   singleCycle: boolean;
   /** 16 Byte hex – macht die Ziehung reproduzierbar. */
   seed: string;
+  weights?: HistoryWeights;
 }
 
 export type DrawResult =
   | { ok: true; pairs: [giver: number, receiver: number][]; phase: 'sampling' | 'backtracking'; repeatCount: number }
   | { ok: false; error: string };
 
-const W_REPEAT = 0.01; // Vorjahres-Kante (nur wenn unvermeidbar)
+/** Einstellbar pro Event (Regeln → Wahrscheinlichkeiten). Prozentwerte relativ zur normalen Wahrscheinlichkeit. */
+export interface HistoryWeights {
+  /** Vorjahres-Paare strikt vermeiden: nur wenn unvermeidbar, und dann so wenige wie möglich. */
+  strictLastYear: boolean;
+  /** Nach Alter des letzten Vorkommens: [Vorjahr, vor 2, vor 3, vor 4, vor 5+ Jahren], je 1–100. */
+  byAge: [number, number, number, number, number];
+  /** Für jedes weitere Vorkommen desselben Paares wird zusätzlich mit diesem Prozentsatz multipliziert. */
+  perRepeat: number;
+}
 
-/**
- * Gewicht einer älteren Kante: vor 2 Jahren 0,25 · vor 3 Jahren ≈ 0,63 · vor 4 ≈ 0,81 · vor 5 ≈ 0,91 …
- * Je länger her, desto näher an der normalen Wahrscheinlichkeit (1).
- */
-export const historyWeight = (age: number) => (age <= 1 ? W_REPEAT : 1 - 0.75 * 0.5 ** (age - 2));
+export const DEFAULT_WEIGHTS: HistoryWeights = { strictLastYear: true, byAge: [1, 25, 63, 81, 91], perRepeat: 50 };
+
+/** Gewicht eines Paares aus den Altern all seiner Vorkommen (1 = Vorjahr). */
+export function pairWeight(ages: number[], w: HistoryWeights = DEFAULT_WEIGHTS): number {
+  if (!ages.length) return 1;
+  const newest = Math.min(...ages);
+  const base = w.byAge[Math.min(Math.max(newest, 1), 5) - 1] / 100;
+  return Math.min(1, Math.max(0.001, base * (w.perRepeat / 100) ** (ages.length - 1)));
+}
+
 const SAMPLING_TRIES = 20_000;
 const STEP_BUDGET = 2_000_000;
 
@@ -59,14 +73,24 @@ export function draw(input: DrawInput): DrawResult {
     if (i === undefined || j === undefined) continue;
     allowed[i][j] = allowed[j][i] = false;
   }
-  const repeat = ids.map(() => ids.map(() => false));
+  const repeat = ids.map(() => ids.map(() => false)); // hart (nur strikt): zählt gegen das Budget k
+  const lastYear = ids.map(() => ids.map(() => false)); // für die Warnung
   const weight = ids.map(() => ids.map(() => 1));
+  const w = input.weights ?? DEFAULT_WEIGHTS;
+  const ages = new Map<number, number[]>();
   for (const h of input.history) {
     const i = idx.get(h.giver);
     const j = idx.get(h.receiver);
     if (i === undefined || j === undefined || i === j) continue;
-    if (h.age <= 1) repeat[i][j] = true;
-    weight[i][j] *= historyWeight(h.age); // mehrfach gezogene Paare werden entsprechend seltener
+    const key = i * n + j;
+    ages.set(key, [...(ages.get(key) ?? []), h.age]);
+  }
+  for (const [key, list] of ages) {
+    const i = Math.floor(key / n);
+    const j = key % n;
+    lastYear[i][j] = list.some((a) => a <= 1);
+    repeat[i][j] = w.strictLastYear && lastYear[i][j];
+    weight[i][j] = pairWeight(list, w);
   }
 
   for (let i = 0; i < n; i++) {
@@ -79,7 +103,7 @@ export function draw(input: DrawInput): DrawResult {
     ok: true,
     pairs: p.map((j, i) => [ids[i], ids[j]]),
     phase,
-    repeatCount: p.filter((j, i) => repeat[i][j]).length,
+    repeatCount: p.filter((j, i) => lastYear[i][j]).length,
   });
 
   const valid = (p: number[]) => {

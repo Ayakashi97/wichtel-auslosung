@@ -13,8 +13,15 @@ import { encrypt } from '@/lib/crypto';
 import { activeDraw, assertDraft, buildHistory, previousChain, forbiddenPairs, getEvent, listParticipants, personInput, upsertPerson } from '@/lib/events';
 import { copyParticipants } from '@/lib/participants';
 import { parseParticipants } from '@/lib/import';
-import { ALGORITHM_VERSION, draw } from '@/lib/draw/algorithm';
+import { ALGORITHM_VERSION, draw, type HistoryWeights } from '@/lib/draw/algorithm';
 import { simulate } from '@/lib/draw/simulate';
+
+const pct = z.coerce.number({ error: 'Prozentwerte bitte als Zahl.' }).int().min(1, 'Prozentwerte: 1–100.').max(100, 'Prozentwerte: 1–100.');
+
+function parseWeights(fd: FormData): HistoryWeights {
+  const byAge = [1, 2, 3, 4, 5].map((a) => pct.parse(str(fd, `w${a}`))) as HistoryWeights['byAge'];
+  return { strictLastYear: fd.get('strictLastYear') === 'on', byAge, perRepeat: pct.parse(str(fd, 'perRepeat')) };
+}
 
 const done = (eventId: number, ok = 'Gespeichert.') => {
   revalidatePath(`/events/${eventId}`);
@@ -114,6 +121,7 @@ export const updateEvent = action(async (fd) => {
       ...data,
       previousEventId,
       budgetCents: parseMoney(str(fd, 'budget')) ?? 0,
+      historyWeights: parseWeights(fd),
       noTwoCycles: fd.get('noTwoCycles') === 'on',
       singleCycle: fd.get('singleCycle') === 'on',
     })
@@ -163,6 +171,7 @@ export const runDraw = action(async (fd) => {
     history: buildHistory(ev),
     noTwoCycles: ev.noTwoCycles,
     singleCycle: ev.singleCycle,
+    weights: ev.historyWeights,
     seed,
   });
   if (!res.ok) throw new UserError(res.error);
@@ -232,6 +241,7 @@ export const runSimulation = action(async (fd) => {
       history: buildHistory(ev),
       noTwoCycles: ev.noTwoCycles,
       singleCycle: ev.singleCycle,
+      weights: ev.historyWeights,
     }),
   };
 });

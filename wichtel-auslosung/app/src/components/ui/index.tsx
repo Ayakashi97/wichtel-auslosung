@@ -182,7 +182,7 @@ export function Select({ label, children, ...rest }: ComponentProps<'select'> & 
 
 export function Toggle({ label, hint, ...rest }: Omit<ComponentProps<'input'>, 'type'> & { label: string; hint?: string }) {
   return (
-    <label className="flex cursor-pointer items-center justify-between gap-4">
+    <label className="flex w-full cursor-pointer items-center justify-between gap-4">
       <span>
         <span className="block">{label}</span>
         {hint && <span className="block text-[13px] text-label-2">{hint}</span>}

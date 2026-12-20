@@ -23,13 +23,21 @@ Wichteln auslosen, ohne dass die Organisation weiß, wer wen beschenkt.
    **nie** den gezogenen Namen, sondern einen persönlichen Link `…/r/<token>`. Dort stehen die gezogene Person und ihre
    aktuellen Wünsche und Tipps. Ändert jemand später noch seine Wünsche, sieht der Schenkende das sofort.
 
-## Historie
+## Historie & Wahrscheinlichkeiten
 
-- Ein Paar aus dem **direkten Vorjahr** wird vermieden. Ist das mit den Regeln unmöglich, wird die kleinste
-  Zahl an Wiederholungen gewählt und eine Warnung angezeigt.
-- **Ältere Paare** sind nur seltener. Vor 2 Jahren gilt ¼ der normalen Wahrscheinlichkeit, vor 3 Jahren knapp ⅔,
-  danach fast normal. Wie weit zurück die Kette zählt, legst du unter *Regeln → Historie* fest (Standard: alle).
-- Unter *Auslosung → Algorithmus testen* simulierst du 1.000 Ziehungen und siehst, wie oft Vorjahres-Paare vorkommen.
+Unter *Regeln → Wahrscheinlichkeiten* stellst du pro Event ein, wie stark frühere Paare vermieden werden
+(100 % = normale Chance). Neue Events übernehmen die Werte vom Vorjahres-Event.
+
+| Einstellung | Standard | Bedeutung |
+|---|---|---|
+| Vorjahres-Paare strikt vermeiden | an | Nur wenn unvermeidbar, dann so wenige wie möglich, mit Warnung |
+| Paar im Vorjahr | 1 % | gilt nur, wenn „strikt“ aus ist |
+| vor 2 / 3 / 4 / 5+ Jahren | 25 / 63 / 81 / 91 % | je länger her, desto normaler |
+| Je weiteres Vorkommen × | 50 % | Paar mehrfach gezogen → zusätzlich seltener |
+
+Es zählt das jüngste Vorkommen eines Paares. Beispiel: vor 2 und vor 4 Jahren gezogen → 25 % × 50 % = 12,5 %.
+Wie weit die Kette zurückreicht, legst du unter *Regeln → Historie* fest (Standard: alle).
+Unter *Auslosung → Algorithmus testen* simulierst du 1.000 Ziehungen mit deinen Einstellungen.
 
 ## Persönliche Links von außen erreichbar machen
 

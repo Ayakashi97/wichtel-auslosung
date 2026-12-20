@@ -2,13 +2,30 @@ import { desc, eq } from 'drizzle-orm';
 import { Check, Plus, Trash2, Lock, ArrowLeftRight } from 'lucide-react';
 import { db, t } from '@/lib/db';
 import { listParticipants, previousChain } from '@/lib/events';
+import { pairWeight } from '@/lib/draw/algorithm';
 import { Banner, Empty, Field, Row, Section, Select, Toggle } from '@/components/ui';
 import { ActionForm, InlineAction, SubmitButton } from '@/components/ui/client';
 import { addExclusion, deleteExclusion, updateEvent } from '../actions';
 import type { Ev } from './types';
 
+const AGES = ['Paar im Vorjahr', 'vor 2 Jahren', 'vor 3 Jahren', 'vor 4 Jahren', 'vor 5+ Jahren'];
+const fmtPct = (x: number) => `${(x * 100).toLocaleString('de-DE', { maximumFractionDigits: 1 })} %`;
+
+function PercentField({ label, name, value }: { label: string; name: string; value: number }) {
+  return (
+    <label className="block">
+      <span className="mb-1 block text-[13px] font-medium text-label-2">{label}</span>
+      <span className="flex items-center rounded-lg bg-fill pr-3 focus-within:ring-3 focus-within:ring-accent/40">
+        <input type="number" name={name} defaultValue={value} min={1} max={100} step={1} required className="w-full bg-transparent px-3 py-2 tabular-nums outline-none" />
+        <span className="text-label-2">%</span>
+      </span>
+    </label>
+  );
+}
+
 export function RulesTab({ ev }: { ev: Ev }) {
   const locked = ev.status !== 'draft';
+  const w = ev.historyWeights;
   const parts = listParticipants(ev.id);
   const name = new Map(parts.map((x) => [x.p.id, x.person.name]));
   const exclusions = db().select().from(t.exclusions).where(eq(t.exclusions.eventId, ev.id)).all();
@@ -51,10 +68,29 @@ export function RulesTab({ ev }: { ev: Ev }) {
           </Section>
           <Section
             title="Ziehung"
-            footer="Vorjahres-Paare werden vermieden. Ist das unmöglich, wird die kleinste Zahl an Wiederholungen gewählt und eine Warnung angezeigt. Ältere Paare sind nur seltener: vor 2 Jahren ¼ der normalen Wahrscheinlichkeit, vor 3 Jahren knapp ⅔, danach fast normal."
+            footer="Wie stark frühere Paare vermieden werden, stellst du unten unter Wahrscheinlichkeiten ein."
           >
             <Row><Toggle label="Keine 2er-Paare" hint="A beschenkt B und B beschenkt A ist verboten" name="noTwoCycles" defaultChecked={ev.noTwoCycles} /></Row>
             <Row><Toggle label="Ein großer Kreis" hint="Alle bilden eine einzige Kette (Hamiltonscher Zyklus)" name="singleCycle" defaultChecked={ev.singleCycle} /></Row>
+          </Section>
+          <Section
+            title="Wahrscheinlichkeiten"
+            footer={`100 % = normale Chance. Es zählt das jüngste Vorkommen eines Paares, jedes weitere Vorkommen multipliziert zusätzlich. Beispiel mit diesen Werten: Paar vor 2 und vor 4 Jahren → ${fmtPct(pairWeight([2, 4], w))}.`}
+          >
+            <Row>
+              <Toggle
+                label="Vorjahres-Paare strikt vermeiden"
+                hint="Nur wenn sonst keine Auslosung möglich ist – dann so wenige wie möglich, mit Warnung. Aus: der Prozentwert fürs Vorjahr gilt."
+                name="strictLastYear"
+                defaultChecked={w.strictLastYear}
+              />
+            </Row>
+            <div className="grid grid-cols-2 gap-3 p-4 sm:grid-cols-3">
+              {AGES.map((label, i) => (
+                <PercentField key={label} label={label} name={`w${i + 1}`} value={w.byAge[i]} />
+              ))}
+              <PercentField label="Je weiteres Vorkommen ×" name="perRepeat" value={w.perRepeat} />
+            </div>
           </Section>
           {!locked && <div className="-mt-4 mb-8 flex justify-end"><SubmitButton icon={<Check />} label="Regeln speichern" /></div>}
         </fieldset>

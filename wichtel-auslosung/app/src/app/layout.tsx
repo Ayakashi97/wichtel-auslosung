@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import { Tooltip } from '@/components/ui/tooltip';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -14,7 +15,10 @@ export const viewport: Viewport = { width: 'device-width', initialScale: 1 };
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="de">
-      <body>{children}</body>
+      <body>
+        {children}
+        <Tooltip />
+      </body>
     </html>
   );
 }

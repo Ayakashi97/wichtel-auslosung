@@ -18,7 +18,7 @@ const STATUS = {
   failed: { label: 'Versand fehlgeschlagen', tone: 'red' },
   manual_link_generated: { label: 'Ziehungs-Link erzeugt', tone: 'blue' },
 } as const;
-const CHANNEL_LABEL = { email: 'E-Mail', whatsapp_api: 'WhatsApp API', wa_me: 'wa.me' };
+const CHANNEL_LABEL = { email: 'E-Mail', whatsapp_api: 'WhatsApp', wa_me: 'Link' };
 
 function TemplateSheet({ ev, kind }: { ev: Ev; kind: 'draw' | 'wish' }) {
   return (
@@ -117,42 +117,41 @@ export function SendTab({ ev }: { ev: Ev }) {
             ? { title: 'Link ersetzen?', text: `${person.name} hat schon einen Ziehungs-Link. Ein neuer macht den alten ungültig.`, icon: <Check />, label: 'Neuen Link erzeugen' }
             : undefined;
           return (
-            <Row key={p.id} className="flex-wrap">
-              <div className="min-w-0 flex-1 basis-full sm:basis-0">
-                <div className="flex flex-wrap items-center gap-1.5 font-medium">
-                  <span className="mr-1">{person.name}</span>
+            <Row key={p.id}>
+              {/* Raster statt Umbruch: Name und Icons bleiben in einer Zeile, auf dem Handy rutscht nur der Status darunter */}
+              <div className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2">
+                <div className="break-words font-medium">{person.name}</div>
+                <div className="flex items-center gap-1 sm:row-span-2 sm:gap-1.5">
+                  <CopyLink action={sendWishInvites} eventId={ev.id} participantId={p.id} icon={<Link />} label="Wunsch-Link kopieren" />
+                  <Sheet icon={<Gift />} label="Wunsch-Link senden" title={`Wunsch-Link an ${person.name}`}>
+                    <SendForm action={sendWishInvites} eventId={ev.id} participantId={p.id} channels={wishChannels} label="Wunsch-Link senden" />
+                  </Sheet>
+                  {d && (
+                    <>
+                      <span className="mx-1 hidden h-5 w-px bg-separator sm:block" aria-hidden />
+                      <CopyLink
+                        action={sendNotifications}
+                        eventId={ev.id}
+                        participantId={p.id}
+                        icon={<Ticket />}
+                        label={replace ? 'Neuen Ziehungs-Link kopieren (ersetzt den alten)' : 'Ziehungs-Link kopieren'}
+                        confirm={replace}
+                      />
+                      <Sheet icon={<Send />} label="Ziehung an diese Person senden" title={`Ziehung an ${person.name}`}>
+                        <SendForm action={sendNotifications} eventId={ev.id} participantId={p.id} channels={drawChannels} label="Ziehung senden" confirm={replace} />
+                      </Sheet>
+                    </>
+                  )}
+                </div>
+                <div className="col-span-2 mt-1 flex min-w-0 flex-wrap items-center gap-1.5 text-[12px] text-label-2 sm:col-span-1">
                   {p.wishUpdatedAt ? <Badge tone="green">Wünsche da</Badge> : p.wishInvitedAt ? <Badge tone="blue">Eingeladen</Badge> : <Badge>Nicht eingeladen</Badge>}
                   {d && <Badge tone={st.tone}>{st.label}</Badge>}
                   {p.firstRevealedAt && <Badge tone="green">Ziehung aufgedeckt</Badge>}
+                  {p.wishInviteError && <span className="text-red">Einladung: {p.wishInviteError}</span>}
+                  {p.wishUpdatedAt && <span>Wünsche vom {fmtDate(p.wishUpdatedAt)}</span>}
+                  {n && <span>Ziehung per {CHANNEL_LABEL[n.channel]} · {fmtDate(n.updatedAt)}</span>}
+                  {n?.error && <span className="text-red">{n.error}</span>}
                 </div>
-                <div className="truncate text-[12px] text-label-2">
-                  {p.wishInviteError && <span className="text-red">Einladung: {p.wishInviteError} · </span>}
-                  {p.wishUpdatedAt && `Wünsche vom ${fmtDate(p.wishUpdatedAt)} · `}
-                  {n ? `Ziehung per ${CHANNEL_LABEL[n.channel]} · ${fmtDate(n.updatedAt)}` : d ? 'Ziehung noch nicht versendet' : ''}
-                  {n?.error && <span className="text-red"> · {n.error}</span>}
-                </div>
-              </div>
-              <div className="ml-auto flex shrink-0 items-center gap-1.5">
-                <CopyLink action={sendWishInvites} eventId={ev.id} participantId={p.id} icon={<Link />} label="Wunsch-Link kopieren" />
-                <Sheet icon={<Gift />} label="Wunsch-Link senden" title={`Wunsch-Link an ${person.name}`}>
-                  <SendForm action={sendWishInvites} eventId={ev.id} participantId={p.id} channels={wishChannels} label="Wunsch-Link senden" />
-                </Sheet>
-                {d && (
-                  <>
-                    <span className="mx-1 h-5 w-px bg-separator" aria-hidden />
-                    <CopyLink
-                      action={sendNotifications}
-                      eventId={ev.id}
-                      participantId={p.id}
-                      icon={<Ticket />}
-                      label={replace ? 'Neuen Ziehungs-Link kopieren (ersetzt den alten)' : 'Ziehungs-Link kopieren'}
-                      confirm={replace}
-                    />
-                    <Sheet icon={<Send />} label="Ziehung an diese Person senden" title={`Ziehung an ${person.name}`}>
-                      <SendForm action={sendNotifications} eventId={ev.id} participantId={p.id} channels={drawChannels} label="Ziehung senden" confirm={replace} />
-                    </Sheet>
-                  </>
-                )}
               </div>
             </Row>
           );

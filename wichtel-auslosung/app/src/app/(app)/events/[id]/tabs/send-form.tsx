@@ -66,13 +66,13 @@ export function SendForm({
     >
       <input type="hidden" name="eventId" value={eventId} />
       {participantId && <input type="hidden" name="participantId" value={participantId} />}
-      <fieldset className="flex items-center gap-3">
+      <fieldset className="flex min-w-0 items-center gap-3">
         <legend className="sr-only">Kanal</legend>
-        <div className="inline-flex flex-1 rounded-[9px] bg-fill p-0.5">
+        <div className="flex min-w-0 flex-1 rounded-[9px] bg-fill p-0.5">
           {channels.map((c) => (
-            <label key={c.key} title={c.disabled ?? undefined} className="flex-1 has-disabled:opacity-40">
+            <label key={c.key} title={c.disabled ?? undefined} className="min-w-0 flex-1 has-disabled:opacity-40">
               <input type="radio" name="channel" value={c.key} defaultChecked={c.key === first} disabled={!!c.disabled} className="peer sr-only" />
-              <span className="block cursor-pointer whitespace-nowrap rounded-[7px] px-3 py-1 text-center text-[13px] font-medium text-label-2 transition peer-checked:bg-card peer-checked:text-label peer-checked:shadow-sm peer-focus-visible:ring-3 peer-focus-visible:ring-accent/40">
+              <span className="block cursor-pointer truncate rounded-[7px] px-2 py-1 text-center text-[13px] font-medium text-label-2 transition peer-checked:bg-card peer-checked:text-label peer-checked:shadow-sm peer-focus-visible:ring-3 peer-focus-visible:ring-accent/40">
                 {c.label}
               </span>
             </label>

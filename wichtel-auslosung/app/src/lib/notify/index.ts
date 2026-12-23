@@ -29,6 +29,6 @@ export async function deliver(channel: Channel, kind: MessageKind, to: Recipient
 
 export const channelOptions = (kind: MessageKind) => [
   { key: 'email', label: 'E-Mail', disabled: providers.email.unavailable(kind) },
-  { key: 'whatsapp_api', label: 'WhatsApp API', disabled: providers.whatsapp_api.unavailable(kind) },
-  { key: 'wa_me', label: 'Manuell / wa.me', disabled: null },
+  { key: 'whatsapp_api', label: 'WhatsApp', disabled: providers.whatsapp_api.unavailable(kind) },
+  { key: 'wa_me', label: 'Manuell', disabled: null },
 ];

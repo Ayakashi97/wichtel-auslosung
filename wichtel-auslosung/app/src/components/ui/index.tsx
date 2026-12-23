@@ -82,8 +82,8 @@ export function Section({
     <section className="mb-8">
       {(title || actions) && (
         <div className="mb-1.5 flex min-h-9 items-center justify-between gap-2 px-4">
-          {title && <h2 className="text-[13px] font-medium uppercase tracking-wide text-label-2">{title}</h2>}
-          {actions && <div className="flex items-center gap-2">{actions}</div>}
+          {title && <h2 className="min-w-0 text-[13px] font-medium uppercase tracking-wide text-label-2">{title}</h2>}
+          {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
         </div>
       )}
       <div className="rounded-xl bg-card">{children}</div>

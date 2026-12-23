@@ -99,22 +99,6 @@ export function RulesTab({ ev }: { ev: Ev }) {
       <Section
         title="Ausschlüsse"
         footer="Gilt in beide Richtungen. Personen mit gleichem Haushalt schließen sich automatisch aus."
-        actions={
-          !locked &&
-          parts.length >= 2 && (
-            <ActionForm action={addExclusion} className="flex items-center gap-2">
-              <input type="hidden" name="eventId" value={ev.id} />
-              <select name="a" aria-label="Person A" className="rounded-lg bg-fill px-2 py-1.5 text-[13px]">
-                {parts.map((x) => <option key={x.p.id} value={x.p.id}>{x.person.name}</option>)}
-              </select>
-              <ArrowLeftRight className="size-4 text-label-2" aria-hidden />
-              <select name="b" aria-label="Person B" defaultValue={parts[1].p.id} className="rounded-lg bg-fill px-2 py-1.5 text-[13px]">
-                {parts.map((x) => <option key={x.p.id} value={x.p.id}>{x.person.name}</option>)}
-              </select>
-              <SubmitButton icon={<Plus />} label="Ausschluss hinzufügen" variant="plain" />
-            </ActionForm>
-          )
-        }
       >
         {exclusions.length === 0 && households.size === 0 && <Empty>Keine Ausschlüsse.</Empty>}
         {[...households.values()].filter((m) => m.length > 1).map((members) => (
@@ -137,6 +121,23 @@ export function RulesTab({ ev }: { ev: Ev }) {
             }} />}
           </Row>
         ))}
+        {!locked && parts.length >= 2 && (
+          <Row>
+            <ActionForm action={addExclusion} className="min-w-0 flex-1">
+              <input type="hidden" name="eventId" value={ev.id} />
+              <div className="flex items-center gap-2">
+                <select name="a" aria-label="Person A" className="min-w-0 flex-1 rounded-lg bg-fill px-2 py-1.5">
+                  {parts.map((x) => <option key={x.p.id} value={x.p.id}>{x.person.name}</option>)}
+                </select>
+                <ArrowLeftRight className="size-4 shrink-0 text-label-2" aria-hidden />
+                <select name="b" aria-label="Person B" defaultValue={parts[1].p.id} className="min-w-0 flex-1 rounded-lg bg-fill px-2 py-1.5">
+                  {parts.map((x) => <option key={x.p.id} value={x.p.id}>{x.person.name}</option>)}
+                </select>
+                <SubmitButton icon={<Plus />} label="Ausschluss hinzufügen" variant="plain" />
+              </div>
+            </ActionForm>
+          </Row>
+        )}
       </Section>
     </>
   );

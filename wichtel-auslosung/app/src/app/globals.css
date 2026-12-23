@@ -67,19 +67,15 @@ body {
   outline-offset: 2px;
 }
 
-/* Tooltip für Icon-Buttons: Text aus data-tip, sichtbar bei Hover und Tastaturfokus */
-[data-tip] {
-  position: relative;
-}
-[data-tip]::after {
-  content: attr(data-tip);
-  position: absolute;
-  /* rechtsbündig: Icon-Buttons sitzen fast immer am rechten Rand, so ragt nichts aus Karten oder Viewport */
-  right: 0;
-  top: calc(100% + 6px);
-  transform: translateY(-2px);
-  white-space: nowrap;
+/* Ein Tooltip für alle [data-tip], siehe components/ui/tooltip.tsx */
+#tooltip {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  width: max-content;
+  max-width: calc(100vw - 16px);
   padding: 4px 8px;
+  border: 0;
   border-radius: 6px;
   font-size: 12px;
   font-weight: 500;
@@ -88,18 +84,7 @@ body {
   box-shadow:
     0 0 0 0.5px var(--separator),
     0 4px 12px rgba(0, 0, 0, 0.12);
-  opacity: 0;
   pointer-events: none;
-  transition:
-    opacity 0.12s,
-    transform 0.12s;
-  z-index: 50;
-}
-[data-tip]:hover::after,
-[data-tip]:focus-visible::after {
-  opacity: 1;
-  transform: translateY(0);
-  transition-delay: 0.35s;
 }
 
 dialog::backdrop {
@@ -118,9 +103,6 @@ dialog[open] {
 @media (prefers-reduced-motion: reduce) {
   dialog[open] {
     animation: none;
-  }
-  [data-tip]::after {
-    transition: none;
   }
 }
 

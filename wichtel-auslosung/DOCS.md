@@ -85,7 +85,7 @@ Für Port 465 `smtp_secure` einschalten. Resend, Brevo, Mailbox.org usw. funktio
 
 ## WhatsApp
 
-- **Manuell / wa.me** (ohne Einrichtung): erzeugt pro Person die fertige Nachricht zum Kopieren – für jeden Messenger.
+- **Manuell** (ohne Einrichtung): erzeugt pro Person die fertige Nachricht zum Kopieren – für jeden Messenger.
   Mit Handynummer gibt es zusätzlich einen Button, der WhatsApp mit dem Text öffnet. Du verschickst selbst, es gibt
   kein Ban-Risiko. Kopieren klappt auch über `http://` (ohne HTTPS).
 - **WhatsApp Cloud API** (optional): braucht ein Meta-Business-Konto, `whatsapp_token`, `whatsapp_phone_number_id`

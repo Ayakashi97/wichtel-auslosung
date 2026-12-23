@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.2
+
+- Tooltips werden nicht mehr abgeschnitten, weder in Dialogen und Fenstern noch am Bildschirmrand
+- „Regeln“ und „Versand“ passen auf dem Handy wieder in die Breite, Icons bleiben dabei immer in ihrer Zeile
+
 ## 1.3.1
 
 - Einheitliche Bestätigungsdialoge statt Browser-Popups. Neu auch beim Auslosen, beim Versand an alle, beim Ersetzen

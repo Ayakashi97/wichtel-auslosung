@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import { eq } from 'drizzle-orm';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ActionState } from '@/lib/action';
@@ -126,6 +127,26 @@ describe('Ziehungs-Link', () => {
     // neue Auslosung = neue Zuordnung, Spur beginnt von vorn
     await call(runDraw, { eventId, confirm: 'NEU' });
     expect(parts(eventId)[0].firstRevealedAt).toBeNull();
+  });
+});
+
+describe('Geschenk-Zettel', () => {
+  it('nennt nur die beschenkte Person, maskiert Namen und darf drucken', async () => {
+    const eventId = newEvent();
+    for (const n of ['Geber', '<b>Tom</b>']) await call(saveParticipant, { eventId, name: n, email: `${n.length}@zettel.test` });
+    await call(runDraw, { eventId });
+    const giver = parts(eventId)[0];
+    const tk = token(await call(sendNotifications, { eventId, channel: 'wa_me', participantId: giver.id }));
+    expect(await (await reveal.GET(new Request('http://x/'), ctx(tk))).text()).not.toContain('class="tag"');
+
+    const res = await reveal.POST(new Request('http://x/', { method: 'POST' }), ctx(tk));
+    const html = await res.text();
+    const tag = html.match(/<section class="tag"[\s\S]*?<\/section>/)![0];
+    expect(tag).toContain('&lt;b&gt;Tom&lt;/b&gt;');
+    expect(tag).not.toMatch(/Geber|<b>/);
+    // Der Drucken-Knopf braucht genau dieses Skript in der CSP
+    const script = html.match(/<script>(.*)<\/script>/)![1];
+    expect(res.headers.get('Content-Security-Policy')).toContain(`'sha256-${crypto.createHash('sha256').update(script).digest('base64')}'`);
   });
 });
 

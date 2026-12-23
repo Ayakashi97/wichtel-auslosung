@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.0
+
+- Geschenk-Zettel: Nach dem Aufdecken bekommt jede Person einen fertigen Zettel mit dem Namen der beschenkten Person
+  und kann ihn direkt drucken (90 × 50 mm, zum Ausschneiden). Wer schenkt, steht nicht darauf.
+
 ## 1.2.2
 
 - Mehrere Personen können dieselbe Handynummer haben. Bisher hat die eine die andere überschrieben. Ohne passende

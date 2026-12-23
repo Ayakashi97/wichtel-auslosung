@@ -5,13 +5,13 @@ import { audit } from '@/lib/audit';
 import { activeDraw } from '@/lib/events';
 import { escapeHtml } from '@/lib/notify/template';
 import { fmtDate, fmtMoney } from '@/lib/format';
-import { page } from '@/lib/public-page';
+import { GIFT_ICON, giftTag, page } from '@/lib/public-page';
 
 export const dynamic = 'force-dynamic';
 
 /**
  * Öffentliche Seite für Teilnehmende. Der Token ist die Authentifizierung und gilt nur für diese eine Zuordnung.
- * Komplett eigenständig (Inline-CSS, kein JS, keine /_next-Assets), damit der Reverse-Proxy nur /r/ freigeben muss.
+ * Komplett eigenständig (Inline-CSS, keine /_next-Assets), damit der Reverse-Proxy nur /r/ freigeben muss.
  */
 type Ctx = { params: Promise<{ token: string }> };
 
@@ -41,7 +41,7 @@ export async function GET(_req: Request, { params }: Ctx) {
     <p class="lead">tippe auf das Geschenk, um zu sehen, wen du beschenkst.</p>
     <form method="post">
       <button type="submit" aria-label="Aufdecken" title="Aufdecken">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg>
+        ${GIFT_ICON}
       </button>
     </form>
     <p class="hint">Schau, dass gerade niemand mitliest.</p>`,
@@ -89,7 +89,8 @@ export async function POST(_req: Request, { params }: Ctx) {
       firstOpened
         ? `Deine Auslosung wurde zuerst am ${escapeHtml(fmtDate(firstOpened))} aufgedeckt. Warst du das nicht, sag der Organisation Bescheid.`
         : 'Du deckst deine Auslosung zum ersten Mal auf. Bitte behalte es für dich.'
-    }</p>`;
+    }</p>
+    ${giftTag(receiver.person.name, ev.name)}`;
   return page(200, body);
 }
 

@@ -59,6 +59,11 @@ Der Link zeigt zuerst nur einen Knopf zum Aufdecken. So verrät die Link-Vorscha
 Aufdecken merkt sich die App den Zeitpunkt, später steht dort „zuerst am … aufgedeckt“. Das gilt auch, wenn du einer
 Person einen neuen Link schickst: Hat vorher jemand mitgelesen, sieht sie es. Ein neuer Link ersetzt den alten.
 
+### Geschenk-Zettel
+
+Unter dem aufgedeckten Namen steht ein Zettel im einheitlichen Stil: Event, „Für <Name>“ und „Von deinem Wichtel“.
+Der Drucker-Knopf druckt nur diesen Zettel (90 × 50 mm, mit Schnittlinie). Wer schenkt, steht nicht darauf.
+
 ## Audit-Modus
 
 Admins mit **Audit-Recht** können im Tab *Audit* nach erneuter Passworteingabe die Zuordnungen einsehen,

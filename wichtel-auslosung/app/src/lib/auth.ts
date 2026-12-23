@@ -6,7 +6,7 @@ import { hash, verify } from '@node-rs/argon2';
 import { db, t } from './db';
 import { newToken, sha256 } from './crypto';
 import { can, type Action } from './rbac';
-import { ForbiddenError } from './action';
+import { ForbiddenError, UserError } from './action';
 
 const COOKIE = 'wichtel_session';
 const SESSION_MS = 7 * 24 * 60 * 60 * 1000;
@@ -81,15 +81,19 @@ export async function requirePermission(action: Action): Promise<Session> {
 const attempts = new Map<string, { count: number; until: number }>();
 const WINDOW_MS = 15 * 60 * 1000;
 
-export function loginBlocked(key: string): boolean {
-  const a = attempts.get(key);
-  return !!a && a.count >= 5 && a.until > Date.now();
+/**
+ * Prüft ein Passwort/einen Code mit Sperre: 5 Fehlversuche pro Schlüssel in 15 Minuten.
+ * Bewusst nicht pro IP – X-Forwarded-For kann der Client frei setzen und damit die Sperre umgehen.
+ */
+export async function rateLimited(key: string, check: () => boolean | Promise<boolean>): Promise<boolean> {
+  const now = Date.now();
+  for (const [k, a] of attempts) if (a.until <= now) attempts.delete(k);
+  const a = attempts.get(key) ?? { count: 0, until: now + WINDOW_MS };
+  if (a.count >= 5) throw new UserError('Zu viele Versuche. Bitte in 15 Minuten erneut versuchen.');
+  // vor der Prüfung zählen, damit parallele Anfragen nicht alle durchrutschen
+  a.count++;
+  attempts.set(key, a);
+  const ok = await check();
+  if (ok) attempts.delete(key);
+  return ok;
 }
-
-export function recordLoginFailure(key: string) {
-  const a = attempts.get(key);
-  if (!a || a.until < Date.now()) attempts.set(key, { count: 1, until: Date.now() + WINDOW_MS });
-  else a.count++;
-}
-
-export const clearLoginFailures = (key: string) => attempts.delete(key);

@@ -54,14 +54,14 @@ export default async function UsersPage() {
                   {me.canAudit && (
                     <InlineAction action={updateUser} fields={{ id: u.id, op: 'toggleAudit' }} icon={u.canAudit ? <ShieldOff /> : <ShieldCheck />} label={u.canAudit ? 'Audit-Recht entziehen' : 'Audit-Recht geben'} />
                   )}
-                  <Sheet icon={<KeyRound />} label="Passwort setzen" title={`Passwort für ${u.name}`}>
+                  {(me.canAudit || !u.canAudit) && <Sheet icon={<KeyRound />} label="Passwort setzen" title={`Passwort für ${u.name}`}>
                     <ActionForm action={updateUser} className="space-y-3">
                       <input type="hidden" name="id" value={u.id} />
                       <input type="hidden" name="op" value="setPassword" />
                       <Field label="Neues Passwort" name="password" type="password" minLength={10} required autoComplete="new-password" />
                       <div className="flex justify-end"><SubmitButton icon={<Check />} label="Speichern" /></div>
                     </ActionForm>
-                  </Sheet>
+                  </Sheet>}
                   <InlineAction action={updateUser} fields={{ id: u.id, op: 'toggleDisabled' }} icon={u.disabledAt ? <UserCheck /> : <UserX />} label={u.disabledAt ? 'Aktivieren' : 'Deaktivieren'} variant={u.disabledAt ? 'plain' : 'danger'} confirm={u.disabledAt ? undefined : `${u.name} deaktivieren?`} />
                 </div>
               )}

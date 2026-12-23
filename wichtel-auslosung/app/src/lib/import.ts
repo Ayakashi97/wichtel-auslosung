@@ -56,8 +56,9 @@ export function parseParticipants(text: string): { rows: ImportRow[]; errors: st
     } catch (e) {
       return errors.push(`Zeile ${line}: ${(e as Error).message}`);
     }
-    const key = person.data.email ?? person.data.phone!;
-    if (seen.has(key)) return errors.push(`Zeile ${line}: ${key} ist doppelt.`);
+    // Ohne E-Mail zählt Nummer + Name, wie beim Wiedererkennen in upsertPerson
+    const key = person.data.email ?? `${person.data.phone} ${person.data.name.toLocaleLowerCase('de')}`;
+    if (seen.has(key)) return errors.push(`Zeile ${line}: ${person.data.email ?? person.data.name} ist doppelt.`);
     seen.add(key);
     rows.push({
       line,

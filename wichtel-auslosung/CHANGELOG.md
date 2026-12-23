@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.2.2
+
+- Mehrere Personen können dieselbe Handynummer haben. Bisher hat die eine die andere überschrieben. Ohne passende
+  E-Mail zählt jetzt Nummer **und** Name.
+- Ziehungs-Link: Der Name erscheint erst nach dem Aufdecken-Knopf. Link-Vorschauen von Messengern verraten nichts mehr
+  und zählen nicht mehr als „geöffnet“.
+- Wurde eine Ziehung schon aufgedeckt, bleibt das auch nach einem neuen Link sichtbar.
+- Bearbeiten einer Person überschreibt keine Wünsche mehr, die sie inzwischen selbst eingetragen hat.
+- Das Passwort eines Audit-Admins kann nur setzen, wer selbst Audit-Recht hat.
+- Login-Sperre gilt pro Konto und lässt sich nicht mehr über gefälschte Header umgehen. Sie gilt auch für Setup-Code,
+  Audit-Passwort und Passwortwechsel.
+
 ## 1.2.1
 
 - Auslosung zeigt vorher an, wie viele Paare aus der Historie berücksichtigt werden – und warnt, wenn das Vorjahr

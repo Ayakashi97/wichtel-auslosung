@@ -6,7 +6,7 @@ import { z } from 'zod';
 import { action, int, str, UserError } from '@/lib/action';
 import { db, t } from '@/lib/db';
 import { audit } from '@/lib/audit';
-import { hashPassword, PASSWORD_MIN, requirePermission, verifyPassword } from '@/lib/auth';
+import { hashPassword, PASSWORD_MIN, rateLimited, requirePermission, verifyPassword } from '@/lib/auth';
 
 const password = z.string().min(PASSWORD_MIN, `Passwort braucht mindestens ${PASSWORD_MIN} Zeichen.`);
 
@@ -55,6 +55,8 @@ export const updateUser = action(async (fd) => {
     db().update(t.users).set({ disabledAt: disable ? new Date() : null }).where(eq(t.users.id, id)).run();
     audit('USER_UPDATED', { userId: s.user.id, details: { targetUserId: id, disabled: disable } });
   } else if (op === 'setPassword') {
+    // sonst käme man über das fremde Konto an das Audit-Recht
+    if (target.canAudit && !s.user.canAudit) throw new UserError('Nur Admins mit Audit-Recht dürfen das Passwort eines Audit-Admins setzen.');
     const pw = password.parse(String(fd.get('password') ?? ''));
     db().update(t.users).set({ passwordHash: await hashPassword(pw) }).where(eq(t.users.id, id)).run();
     db().delete(t.sessions).where(eq(t.sessions.userId, id)).run();
@@ -66,7 +68,7 @@ export const updateUser = action(async (fd) => {
 export const changeOwnPassword = action(async (fd) => {
   const s = await requirePermission('user.manage');
   const row = db().select().from(t.users).where(eq(t.users.id, s.user.id)).get()!;
-  if (!(await verifyPassword(row.passwordHash, String(fd.get('current') ?? '')))) throw new UserError('Aktuelles Passwort ist falsch.');
+  if (!(await rateLimited(`pw|${s.user.id}`, () => verifyPassword(row.passwordHash, String(fd.get('current') ?? ''))))) throw new UserError('Aktuelles Passwort ist falsch.');
   const pw = password.parse(String(fd.get('password') ?? ''));
   db().update(t.users).set({ passwordHash: await hashPassword(pw) }).where(eq(t.users.id, s.user.id)).run();
   db().delete(t.sessions).where(and(eq(t.sessions.userId, s.user.id), ne(t.sessions.id, s.sessionId))).run();

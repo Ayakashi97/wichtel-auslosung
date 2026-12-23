@@ -5,14 +5,14 @@ import { z } from 'zod';
 import { action, str, UserError } from '@/lib/action';
 import { db, t } from '@/lib/db';
 import { audit } from '@/lib/audit';
-import { createSession, hashPassword, PASSWORD_MIN } from '@/lib/auth';
+import { createSession, hashPassword, PASSWORD_MIN, rateLimited } from '@/lib/auth';
 import { safeEqual } from '@/lib/crypto';
 import { clearSetupCode, ensureSetupCode, hasUsers } from '@/lib/setup';
 
 export const setup = action(async (fd) => {
   const code = ensureSetupCode();
   if (!code) throw new UserError('Die Einrichtung ist bereits abgeschlossen.');
-  if (!safeEqual(str(fd, 'code'), code)) throw new UserError('Setup-Code ist falsch. Er steht im Add-on-Log.');
+  if (!(await rateLimited('setup', () => safeEqual(str(fd, 'code'), code)))) throw new UserError('Setup-Code ist falsch. Er steht im Add-on-Log.');
   const data = z
     .object({
       name: z.string().min(1, 'Name fehlt.'),

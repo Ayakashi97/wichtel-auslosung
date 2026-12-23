@@ -109,7 +109,7 @@ export function SendTab({ ev }: { ev: Ev }) {
                   <span className="mr-1">{person.name}</span>
                   {p.wishUpdatedAt ? <Badge tone="green">Wünsche da</Badge> : p.wishInvitedAt ? <Badge tone="blue">Eingeladen</Badge> : <Badge>Nicht eingeladen</Badge>}
                   {d && <Badge tone={st.tone}>{st.label}</Badge>}
-                  {p.firstRevealedAt && <Badge tone="green">Ziehung geöffnet</Badge>}
+                  {p.firstRevealedAt && <Badge tone="green">Ziehung aufgedeckt</Badge>}
                 </div>
                 <div className="truncate text-[12px] text-label-2">
                   {p.wishInviteError && <span className="text-red">Einladung: {p.wishInviteError} · </span>}

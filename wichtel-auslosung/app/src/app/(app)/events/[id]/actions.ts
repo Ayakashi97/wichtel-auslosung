@@ -23,6 +23,8 @@ function parseWeights(fd: FormData): HistoryWeights {
   return { strictLastYear: fd.get('strictLastYear') === 'on', byAge, perRepeat: pct.parse(str(fd, 'perRepeat')) };
 }
 
+const sameText = (a: string, b: string) => a.replace(/\r\n?/g, '\n').trim() === b.replace(/\r\n?/g, '\n').trim();
+
 const done = (eventId: number, ok = 'Gespeichert.') => {
   revalidatePath(`/events/${eventId}`);
   return { ok };
@@ -37,20 +39,25 @@ export const saveParticipant = action(async (fd) => {
   const values = {
     budgetCentsOverride: parseMoney(str(fd, 'budget')),
     household: str(fd, 'household') || null,
-    wishlist: str(fd, 'wishlist').slice(0, 2000),
     notes: str(fd, 'notes').slice(0, 2000),
   };
+  const wishlist = str(fd, 'wishlist').slice(0, 2000);
   db().transaction((tx) => {
     if (participantId) {
       const p = tx.select().from(t.participants).where(and(eq(t.participants.id, participantId), eq(t.participants.eventId, eventId))).get();
       if (!p) throw new UserError('Teilnehmer nicht gefunden.');
+      // Die Person trägt Wünsche selbst ein: nur anfassen, wenn der Admin das Feld geändert hat – und nie einen neueren Stand überschreiben
+      const before = str(fd, 'wishlistBefore');
+      const wishesEdited = !sameText(wishlist, before);
+      if (wishesEdited && !sameText(p.wishlist, before))
+        throw new UserError(`${person.name} hat die Wünsche inzwischen selbst geändert. Bitte die Seite neu laden.`);
       upsertPerson(tx, person, p.personId);
-      tx.update(t.participants).set(values).where(eq(t.participants.id, p.id)).run();
+      tx.update(t.participants).set(wishesEdited ? { ...values, wishlist } : values).where(eq(t.participants.id, p.id)).run();
     } else {
       const personId = upsertPerson(tx, person);
       const dup = tx.select().from(t.participants).where(and(eq(t.participants.eventId, eventId), eq(t.participants.personId, personId))).get();
       if (dup) throw new UserError(`${person.name} ist bereits dabei.`);
-      tx.insert(t.participants).values({ eventId, personId, ...values }).run();
+      tx.insert(t.participants).values({ eventId, personId, ...values, wishlist }).run();
     }
   });
   return done(eventId);

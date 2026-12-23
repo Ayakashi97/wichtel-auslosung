@@ -13,8 +13,8 @@ Wichteln auslosen, ohne dass die Organisation weiß, wer wen beschenkt.
 1. **Event anlegen**: Name, Jahr, Budget und das **Vorjahres-Event**. Die Events bilden eine Kette
    (2026 → 2025 → 2024 …). Die Teilnehmenden lassen sich direkt aus dem Vorjahr übernehmen.
 2. **Teilnehmende** pflegen oder als CSV/JSON importieren. Spalten: `name, email, phone, household, budget, wishlist, notes`.
-   Handynummern wie `0171 …` werden als `+49…` gespeichert. Personen werden über E-Mail (sonst Telefon) über
-   die Jahre wiedererkannt.
+   Handynummern wie `0171 …` werden als `+49…` gespeichert. Personen werden über die E-Mail (sonst über Handynummer
+   und Name) über die Jahre wiedererkannt. Eine Nummer darf also mehreren Personen gehören.
 3. **Regeln**: gleicher Haushalt zieht sich nie, weitere Ausschlüsse, optional „keine 2er-Paare“ oder „ein großer Kreis“.
 4. **Wünsche sammeln** (etwa eine Woche vorher): Im Tab *Versand → 1 · Wünsche sammeln* bekommt jede Person einen
    eigenen Link `…/r/w/<token>`. Dort trägt sie Wünsche und Tipps ein und kann sie jederzeit ändern.
@@ -55,8 +55,9 @@ location /r/ { proxy_pass http://<home-assistant>:3000; }
 location /   { return 404; }
 ```
 
-Beim ersten Öffnen merkt sich ein Link den Zeitpunkt. Wer ihn später öffnet, sieht „zuerst geöffnet am …“.
-So fällt auf, wenn jemand mitgelesen hat. Ein erneuter Versand an eine Person ersetzt ihren alten Link.
+Der Link zeigt zuerst nur einen Knopf zum Aufdecken. So verrät die Link-Vorschau eines Messengers nichts. Beim ersten
+Aufdecken merkt sich die App den Zeitpunkt, später steht dort „zuerst am … aufgedeckt“. Das gilt auch, wenn du einer
+Person einen neuen Link schickst: Hat vorher jemand mitgelesen, sieht sie es. Ein neuer Link ersetzt den alten.
 
 ## Audit-Modus
 

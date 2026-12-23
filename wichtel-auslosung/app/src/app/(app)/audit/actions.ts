@@ -6,14 +6,14 @@ import { action, str, UserError } from '@/lib/action';
 import { db, t } from '@/lib/db';
 import { audit } from '@/lib/audit';
 import { env } from '@/lib/env';
-import { requirePermission, requireUser, verifyPassword } from '@/lib/auth';
+import { rateLimited, requirePermission, requireUser, verifyPassword } from '@/lib/auth';
 
 /** Audit-Modus nur mit erneuter Passworteingabe, zeitlich begrenzt, an die Session gebunden. */
 export const enableAudit = action(async (fd) => {
   const s = await requirePermission('audit.enable');
   const eventId = Number(fd.get('eventId')) || null;
   const row = db().select({ passwordHash: t.users.passwordHash }).from(t.users).where(eq(t.users.id, s.user.id)).get();
-  if (!row || !(await verifyPassword(row.passwordHash, String(fd.get('password') ?? '')))) {
+  if (!row || !(await rateLimited(`pw|${s.user.id}`, () => verifyPassword(row.passwordHash, String(fd.get('password') ?? ''))))) {
     audit('AUDIT_MODE_DENIED', { userId: s.user.id, eventId });
     throw new UserError('Passwort ist falsch.');
   }

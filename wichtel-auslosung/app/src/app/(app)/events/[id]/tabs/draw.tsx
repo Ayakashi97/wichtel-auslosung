@@ -105,8 +105,8 @@ function HistoryNotice({ h }: { h: ReturnType<typeof historyInfo> }) {
   if (h.prev.sharedPeople < 2)
     return (
       <Banner icon={<AlertTriangle />}>
-        Im Vorjahr <strong>{h.prev.name}</strong> stehen {h.prev.sharedPeople === 0 ? 'keine' : 'kaum'} der aktuellen Personen. Personen werden über E-Mail bzw.
-        Handynummer wiedererkannt – am besten Teilnehmende über „Vorjahr übernehmen“ anlegen.
+        Im Vorjahr <strong>{h.prev.name}</strong> stehen {h.prev.sharedPeople === 0 ? 'keine' : 'kaum'} der aktuellen Personen. Personen werden über die E-Mail
+        oder über Handynummer und Name wiedererkannt – am besten Teilnehmende über „Vorjahr übernehmen“ anlegen.
       </Banner>
     );
   return null;

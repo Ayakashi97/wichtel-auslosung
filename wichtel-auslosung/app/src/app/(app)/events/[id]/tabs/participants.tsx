@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import { desc, ne } from 'drizzle-orm';
 import { CopyPlus, Pencil, Trash2, Upload, UserPlus, Lock, Check } from 'lucide-react';
 import { db, t } from '@/lib/db';
@@ -70,18 +71,22 @@ export function ParticipantsTab({ ev }: { ev: Ev }) {
                   <ActionForm action={saveParticipant} className="space-y-3">
                     <input type="hidden" name="eventId" value={ev.id} />
                     <input type="hidden" name="participantId" value={p.id} />
-                    <ParticipantFields
-                      budgetPlaceholder={fmtMoney(ev.budgetCents, ev.currency)}
-                      defaults={{
-                        name: person.name,
-                        email: person.email ?? '',
-                        phone: person.phone ?? '',
-                        household: p.household ?? '',
-                        budget: p.budgetCentsOverride !== null ? String(p.budgetCentsOverride / 100).replace('.', ',') : '',
-                        wishlist: p.wishlist,
-                        notes: p.notes,
-                      }}
-                    />
+                    {/* key: Vergleichswert und Textfeld immer gemeinsam erneuern, sonst gilt alter Text als Änderung */}
+                    <Fragment key={p.wishlist}>
+                      <input type="hidden" name="wishlistBefore" value={p.wishlist} />
+                      <ParticipantFields
+                        budgetPlaceholder={fmtMoney(ev.budgetCents, ev.currency)}
+                        defaults={{
+                          name: person.name,
+                          email: person.email ?? '',
+                          phone: person.phone ?? '',
+                          household: p.household ?? '',
+                          budget: p.budgetCentsOverride !== null ? String(p.budgetCentsOverride / 100).replace('.', ',') : '',
+                          wishlist: p.wishlist,
+                          notes: p.notes,
+                        }}
+                      />
+                    </Fragment>
                     <div className="flex justify-end"><SubmitButton icon={<Check />} label="Speichern" /></div>
                   </ActionForm>
                 </Sheet>

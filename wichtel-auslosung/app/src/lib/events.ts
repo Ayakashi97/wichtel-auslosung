@@ -53,12 +53,17 @@ export const personInput = z
   })
   .refine((v) => v.email || v.phone, 'E-Mail oder Handynummer wird benötigt.');
 
-/** Person über E-Mail (sonst Telefon) wiederfinden – so entsteht die Historie über die Jahre. */
+const sameName = (a: string, b: string) => a.trim().toLocaleLowerCase('de') === b.trim().toLocaleLowerCase('de');
+
+/**
+ * Person über E-Mail (sonst Telefon + Name) wiederfinden – so entsteht die Historie über die Jahre.
+ * Die Nummer allein reicht nicht: Familien teilen sich oft eine, sonst würde die eine Person die andere überschreiben.
+ */
 export function upsertPerson(tx: Tx, input: { name: string; email: string | null; phone: string | null }, keepId?: number) {
   const existing =
     (keepId ? tx.select().from(t.people).where(eq(t.people.id, keepId)).get() : undefined) ??
     (input.email ? tx.select().from(t.people).where(eq(t.people.email, input.email)).get() : undefined) ??
-    (input.phone ? tx.select().from(t.people).where(eq(t.people.phone, input.phone)).get() : undefined);
+    (input.phone ? tx.select().from(t.people).where(eq(t.people.phone, input.phone)).all().find((p) => sameName(p.name, input.name)) : undefined);
   if (existing) {
     if (input.email && input.email !== existing.email) {
       const clash = tx.select().from(t.people).where(eq(t.people.email, input.email)).get();

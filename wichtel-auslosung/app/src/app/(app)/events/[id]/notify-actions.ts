@@ -97,7 +97,8 @@ export const sendNotifications = action(async (fd) => {
       audit('NOTIFICATION_FAILED', { userId: s.user.id, eventId: ev.id, details: { participantId: p.id, channel, error: res.error } });
       continue;
     }
-    d.update(t.participants).set({ revealTokenHash: sha256(token), firstRevealedAt: null }).where(eq(t.participants.id, p.id)).run();
+    // firstRevealedAt bleibt stehen: sonst könnte jemand mitlesen und die Spur mit einem neuen Link löschen
+    d.update(t.participants).set({ revealTokenHash: sha256(token) }).where(eq(t.participants.id, p.id)).run();
     if (res.manual) {
       record('manual_link_generated', null);
       links.push({ name: person.name, ...res.manual });

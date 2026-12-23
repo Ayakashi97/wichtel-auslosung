@@ -24,7 +24,7 @@ export const AUDIT_LABELS: Record<string, string> = {
   NOTIFICATION_SENT: 'Benachrichtigt',
   NOTIFICATION_FAILED: 'Versand fehlgeschlagen',
   MANUAL_LINK_GENERATED: 'wa.me-Link erzeugt',
-  TOKEN_FIRST_OPENED: 'Link erstmals geöffnet',
+  TOKEN_FIRST_OPENED: 'Ziehung erstmals aufgedeckt',
   WISH_INVITES_SENT: 'Wunsch-Links verschickt',
   WISHES_UPDATED: 'Wünsche eingetragen',
   EVENT_CREATED: 'Event angelegt',

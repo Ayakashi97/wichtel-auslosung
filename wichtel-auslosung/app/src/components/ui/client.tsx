@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, startTransition, useActionState, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { createContext, startTransition, useActionState, useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { useFormStatus } from 'react-dom';
 import { Check, Copy, Loader2, X } from 'lucide-react';
 import { IconButton, type Variant } from './index';
@@ -8,6 +8,44 @@ import type { ActionState } from '@/lib/action';
 
 const SheetCtx = createContext<() => void>(() => {});
 const PendingCtx = createContext(false);
+
+export type Confirm = { title: string; text: string; icon: ReactNode; label: string; danger?: boolean };
+
+/** Rückfrage als modaler Dialog. `ask()` liefert true bei Bestätigung – oder sofort, wenn nichts zu fragen ist. */
+export function useConfirm(confirm?: Confirm) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const answer = useRef<(ok: boolean) => void>(() => {});
+  const id = useId();
+  const ask = () =>
+    new Promise<boolean>((resolve) => {
+      const dialog = ref.current;
+      if (!confirm || !dialog) return resolve(true);
+      answer.current = resolve;
+      dialog.returnValue = ''; // sonst gilt nach Esc noch das „ok“ vom letzten Mal
+      dialog.showModal();
+    });
+  const dialog = confirm && (
+    <dialog
+      ref={ref}
+      role="alertdialog"
+      aria-labelledby={`${id}-title`}
+      aria-describedby={`${id}-text`}
+      onClose={(e) => {
+        e.stopPropagation(); // sonst hält ein umgebendes Sheet sich selbst für geschlossen
+        answer.current(e.currentTarget.returnValue === 'ok');
+      }}
+      className="m-auto w-[min(340px,calc(100vw-32px))] rounded-2xl bg-card p-5 text-center text-label shadow-2xl"
+    >
+      <h2 id={`${id}-title`} className="text-[17px] font-semibold">{confirm.title}</h2>
+      <p id={`${id}-text`} className="mt-1.5 text-[14px] text-label-2">{confirm.text}</p>
+      <div className="mt-5 flex justify-center gap-8">
+        <IconButton icon={<X />} label="Abbrechen" size="lg" onClick={() => ref.current?.close()} />
+        <IconButton icon={confirm.icon} label={confirm.label} variant={confirm.danger ? 'danger' : 'primary'} size="lg" onClick={() => ref.current?.close('ok')} />
+      </div>
+    </dialog>
+  );
+  return [ask, dialog] as const;
+}
 
 /** Modales Sheet (native <dialog>) mit Icon-Trigger. */
 export function Sheet({
@@ -79,29 +117,33 @@ export function ActionForm({
   children,
   className = '',
   keepOpen = false,
+  confirm,
   render,
 }: {
   action: Action;
   children: ReactNode;
   className?: string;
   keepOpen?: boolean;
+  confirm?: Confirm;
   render?: (state: ActionState) => ReactNode;
 }) {
   const [state, formAction, pending] = useActionState(action, {});
   const close = useContext(SheetCtx);
   const errorRef = useRef<HTMLParagraphElement>(null);
+  const [ask, dialog] = useConfirm(confirm);
   useEffect(() => {
     if (state.ok && !keepOpen) close();
     if (state.error) errorRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }, [state, keepOpen, close]);
   return (
+    <>
     <form
       className={className}
       // Nicht über das action-Prop: React 19 leert danach das Formular – bei Fehlern wären die Eingaben weg
-      onSubmit={(e) => {
+      onSubmit={async (e) => {
         e.preventDefault();
         const fd = new FormData(e.currentTarget, (e.nativeEvent as SubmitEvent).submitter);
-        startTransition(() => formAction(fd));
+        if (await ask()) startTransition(() => formAction(fd));
       }}
     >
       <PendingCtx.Provider value={pending}>{children}</PendingCtx.Provider>
@@ -117,6 +159,8 @@ export function ActionForm({
       )}
       {render?.(state)}
     </form>
+    {dialog}
+    </>
   );
 }
 
@@ -206,9 +250,10 @@ export function InlineAction({
   icon: ReactNode;
   label: string;
   variant?: Variant;
-  confirm?: string;
+  confirm?: Confirm;
 }) {
-  const [state, formAction] = useActionState(action, {});
+  const [state, formAction, pending] = useActionState(action, {});
+  const [ask, dialog] = useConfirm(confirm);
   const [toast, setToast] = useState<string | null>(null);
   useEffect(() => {
     if (!state.error) return;
@@ -217,21 +262,25 @@ export function InlineAction({
     return () => clearTimeout(id);
   }, [state]);
   return (
+    <>
     <form
-      action={formAction}
-      onSubmit={(e) => {
-        if (confirm && !window.confirm(confirm)) e.preventDefault();
+      onSubmit={async (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.currentTarget);
+        if (await ask()) startTransition(() => formAction(fd));
       }}
     >
       {Object.entries(fields).map(([k, v]) => (
         <input key={k} type="hidden" name={k} value={v} />
       ))}
-      <SubmitButton icon={icon} label={label} variant={variant ?? 'plain'} />
+      <PendingCtx.Provider value={pending}><SubmitButton icon={icon} label={label} variant={variant ?? 'plain'} /></PendingCtx.Provider>
       {toast && (
         <div role="alert" className="fixed inset-x-0 bottom-6 z-50 mx-auto w-fit max-w-[90vw] rounded-xl bg-card px-4 py-3 text-[14px] text-red shadow-xl ring-1 ring-separator">
           {toast}
         </div>
       )}
     </form>
+    {dialog}
+    </>
   );
 }

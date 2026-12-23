@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.1
+
+- Einheitliche Bestätigungsdialoge statt Browser-Popups. Neu auch beim Auslosen, beim Versand an alle, beim Ersetzen
+  eines Ziehungs-Links, bei Ausschlüssen, beim Audit-Recht, beim Aktivieren und beim Setzen fremder Passwörter
+- Geschenk-Zettel druckt kleiner (72 × 40 mm) und sitzt oben mittig auf A4
+
 ## 1.3.0
 
 - Geschenk-Zettel: Nach dem Aufdecken bekommt jede Person einen fertigen Zettel mit dem Namen der beschenkten Person

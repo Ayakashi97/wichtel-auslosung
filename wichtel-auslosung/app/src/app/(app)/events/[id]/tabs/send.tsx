@@ -51,6 +51,17 @@ export function SendTab({ ev }: { ev: Ev }) {
   const wishChannels = channelOptions('wish');
   const drawChannels = channelOptions('draw');
   const wishes = parts.filter((x) => x.p.wishUpdatedAt).length;
+  const uninvited = parts.filter((x) => !x.p.wishInvitedAt).length;
+  const unsent = parts.filter((x) => !['sent', 'manual_link_generated'].includes(notes.get(x.p.id)?.status ?? '')).length;
+  const sendAll = (title: string, count: number, link: string) =>
+    count > 0
+      ? {
+          title,
+          text: `${count === 1 ? 'Eine Person bekommt' : `${count} Personen bekommen`} über den gewählten Kanal ihren ${link}. Verschickte Nachrichten lassen sich nicht zurückholen.`,
+          icon: <Send />,
+          label: 'Senden',
+        }
+      : undefined;
 
   const publicUrl = env().public_url;
   return (
@@ -74,7 +85,7 @@ export function SendTab({ ev }: { ev: Ev }) {
           </>
         }
       >
-        <div className="p-4"><SendForm action={sendWishInvites} eventId={ev.id} channels={wishChannels} label="Wunsch-Links an alle Nicht-Eingeladenen senden" /></div>
+        <div className="p-4"><SendForm action={sendWishInvites} eventId={ev.id} channels={wishChannels} label="Wunsch-Links an alle Nicht-Eingeladenen senden" confirm={sendAll('Wunsch-Links senden?', uninvited, 'Wunsch-Link')} /></div>
       </Section>
 
       <Section
@@ -91,7 +102,7 @@ export function SendTab({ ev }: { ev: Ev }) {
       >
         <div className="p-4">
           {d ? (
-            <SendForm action={sendNotifications} eventId={ev.id} channels={drawChannels} label="An alle Offenen senden" />
+            <SendForm action={sendNotifications} eventId={ev.id} channels={drawChannels} label="An alle Offenen senden" confirm={sendAll('Auslosung verschicken?', unsent, 'Ziehungs-Link')} />
           ) : (
             <p className="text-[14px] text-label-2">Möglich, sobald ausgelost wurde.</p>
           )}
@@ -102,6 +113,9 @@ export function SendTab({ ev }: { ev: Ev }) {
         {parts.map(({ p, person }) => {
           const n = notes.get(p.id);
           const st = STATUS[n?.status ?? 'pending'];
+          const replace = p.revealTokenHash
+            ? { title: 'Link ersetzen?', text: `${person.name} hat schon einen Ziehungs-Link. Ein neuer macht den alten ungültig.`, icon: <Check />, label: 'Neuen Link erzeugen' }
+            : undefined;
           return (
             <Row key={p.id} className="flex-wrap">
               <div className="min-w-0 flex-1 basis-full sm:basis-0">
@@ -131,11 +145,11 @@ export function SendTab({ ev }: { ev: Ev }) {
                       eventId={ev.id}
                       participantId={p.id}
                       icon={<Ticket />}
-                      label={n ? 'Neuen Ziehungs-Link kopieren (ersetzt den alten)' : 'Ziehungs-Link kopieren'}
-                      confirm={n ? `${person.name} hat schon einen Ziehungs-Link. Ein neuer macht den alten ungültig. Fortfahren?` : undefined}
+                      label={replace ? 'Neuen Ziehungs-Link kopieren (ersetzt den alten)' : 'Ziehungs-Link kopieren'}
+                      confirm={replace}
                     />
                     <Sheet icon={<Send />} label="Ziehung an diese Person senden" title={`Ziehung an ${person.name}`}>
-                      <SendForm action={sendNotifications} eventId={ev.id} participantId={p.id} channels={drawChannels} label="Ziehung senden" />
+                      <SendForm action={sendNotifications} eventId={ev.id} participantId={p.id} channels={drawChannels} label="Ziehung senden" confirm={replace} />
                     </Sheet>
                   </>
                 )}

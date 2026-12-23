@@ -62,7 +62,7 @@ Person einen neuen Link schickst: Hat vorher jemand mitgelesen, sieht sie es. Ei
 ### Geschenk-Zettel
 
 Unter dem aufgedeckten Namen steht ein Zettel im einheitlichen Stil: Event, „Für <Name>“ und „Von deinem Wichtel“.
-Der Drucker-Knopf druckt nur diesen Zettel (90 × 50 mm, mit Schnittlinie). Wer schenkt, steht nicht darauf.
+Der Drucker-Knopf druckt nur diesen Zettel (72 × 40 mm, oben mittig auf A4, mit Schnittlinie). Wer schenkt, steht nicht darauf.
 
 ## Audit-Modus
 

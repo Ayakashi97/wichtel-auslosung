@@ -90,7 +90,13 @@ export function ParticipantsTab({ ev }: { ev: Ev }) {
                     <div className="flex justify-end"><SubmitButton icon={<Check />} label="Speichern" /></div>
                   </ActionForm>
                 </Sheet>
-                <InlineAction action={deleteParticipant} fields={{ eventId: ev.id, participantId: p.id }} icon={<Trash2 />} label="Entfernen" variant="danger" confirm={`${person.name} entfernen?`} />
+                <InlineAction action={deleteParticipant} fields={{ eventId: ev.id, participantId: p.id }} icon={<Trash2 />} label="Entfernen" variant="danger" confirm={{
+                  title: `${person.name} entfernen?`,
+                  text: 'Wünsche, Notizen und Ausschlüsse dieser Person in diesem Event werden gelöscht. Ein schon verschickter Wunsch-Link funktioniert dann nicht mehr.',
+                  icon: <Trash2 />,
+                  label: 'Entfernen',
+                  danger: true,
+                }} />
               </div>
             )}
           </Row>

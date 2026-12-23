@@ -2,7 +2,7 @@
 
 import { ExternalLink, Link, Send } from 'lucide-react';
 import { iconButtonClass } from '@/components/ui';
-import { ActionForm, CopyButton, SubmitButton } from '@/components/ui/client';
+import { ActionForm, CopyButton, SubmitButton, type Confirm } from '@/components/ui/client';
 import type { ActionState } from '@/lib/action';
 import type { ManualMessage } from '@/lib/notify';
 
@@ -14,18 +14,21 @@ export function SendForm({
   participantId,
   channels,
   label,
+  confirm,
 }: {
   action: (prev: ActionState, fd: FormData) => Promise<ActionState>;
   eventId: number;
   participantId?: number;
   channels: ChannelOption[];
   label: string;
+  confirm?: Confirm;
 }) {
   const first = channels.find((c) => !c.disabled)?.key;
   return (
     <ActionForm
       action={action}
       keepOpen
+      confirm={confirm}
       className="space-y-3"
       render={(s) => {
         const links = s.data as ManualMessage[] | undefined;

@@ -27,7 +27,17 @@ export function DrawTab({ ev }: { ev: Ev }) {
                 {h.pairs ? `${h.pairs} Paare aus ${h.drawnEvents} Vorjahres-Event${h.drawnEvents > 1 ? 's' : ''} werden berücksichtigt.` : 'Ohne Historie.'}
               </div>
             </div>
-            <ActionForm action={runDraw} keepOpen className="flex flex-col items-end">
+            <ActionForm
+              action={runDraw}
+              keepOpen
+              className="flex flex-col items-end"
+              confirm={{
+                title: 'Jetzt auslosen?',
+                text: `${n} Teilnehmende werden ausgelost. Danach sind Teilnehmende und Regeln gesperrt, bis du die Auslosung verwirfst.`,
+                icon: <Shuffle />,
+                label: 'Auslosen',
+              }}
+            >
               <input type="hidden" name="eventId" value={ev.id} />
               <SubmitButton icon={<Shuffle />} label="Auslosen" />
             </ActionForm>

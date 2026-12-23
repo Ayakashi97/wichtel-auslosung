@@ -6,7 +6,7 @@ export const GIFT_ICON = `<svg width="24" height="24" viewBox="0 0 24 24" fill="
 const PRINT_SCRIPT = "document.getElementById('print').onclick=()=>window.print()";
 const PRINT_HASH = crypto.createHash('sha256').update(PRINT_SCRIPT).digest('base64');
 
-/** Zettel zum Aufkleben. Nennt nur die beschenkte Person, nie die schenkende. Beim Drucken bleibt nur er sichtbar (90 × 50 mm). */
+/** Zettel zum Aufkleben. Nennt nur die beschenkte Person, nie die schenkende. Beim Drucken bleibt nur er sichtbar (72 × 40 mm, oben mittig auf A4). */
 export function giftTag(name: string, event: string) {
   // Lange Namen kleiner setzen: Platz für das längste Wort bzw. zwei Zeilen (Maß in % der Zettelbreite)
   const size = Math.max(4, Math.min(14, 130 / Math.max(...name.split(/\s+/).map((w) => w.length), name.length / 2)));
@@ -54,8 +54,8 @@ button:focus-visible{outline:3px solid color-mix(in srgb,#007aff 45%,transparent
 .tag-for,.tag-from{font-size:4.2cqw;line-height:1.3;color:#5e5e5e}
 .tag strong{display:block;color:#1a1a1a;line-height:1.1;letter-spacing:-.02em;overflow-wrap:anywhere}
 /* Rand 0: sonst druckt der Browser die Seitenadresse mit – und die ist der geheime Link */
-@page{margin:0}
-@media print{body{display:block;min-height:0;padding:15mm;background:#fff}main{max-width:none}main>:not(.tag){display:none}.tag{width:90mm;height:50mm;margin:0;print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+@page{size:A4 portrait;margin:0}
+@media print{body{display:block;min-height:0;padding:20mm 0 0;background:#fff}main{max-width:none}main>:not(.tag){display:none}.tag{width:72mm;height:40mm;margin:0 auto;print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 </style></head><body><main>${body}</main></body></html>`;
   return new Response(html, {
     status,

@@ -128,7 +128,13 @@ export function RulesTab({ ev }: { ev: Ev }) {
             <div className="flex flex-1 items-center gap-2">
               {name.get(e.aParticipantId)} <ArrowLeftRight className="size-4 text-label-2" aria-label="schließen sich aus" /> {name.get(e.bParticipantId)}
             </div>
-            {!locked && <InlineAction action={deleteExclusion} fields={{ eventId: ev.id, exclusionId: e.id }} icon={<Trash2 />} label="Ausschluss entfernen" variant="danger" />}
+            {!locked && <InlineAction action={deleteExclusion} fields={{ eventId: ev.id, exclusionId: e.id }} icon={<Trash2 />} label="Ausschluss entfernen" variant="danger" confirm={{
+              title: 'Ausschluss entfernen?',
+              text: `Der Ausschluss zwischen ${name.get(e.aParticipantId)} und ${name.get(e.bParticipantId)} gilt dann nicht mehr.`,
+              icon: <Trash2 />,
+              label: 'Entfernen',
+              danger: true,
+            }} />}
           </Row>
         ))}
       </Section>

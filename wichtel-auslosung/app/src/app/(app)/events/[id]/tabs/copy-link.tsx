@@ -3,7 +3,7 @@
 import { useState, useTransition, type ReactNode } from 'react';
 import { Check, Loader2, X } from 'lucide-react';
 import { IconButton } from '@/components/ui';
-import { copyText } from '@/components/ui/client';
+import { copyText, useConfirm, type Confirm } from '@/components/ui/client';
 import type { ActionState } from '@/lib/action';
 import type { ManualMessage } from '@/lib/notify';
 
@@ -24,9 +24,10 @@ export function CopyLink({
   participantId: number;
   icon: ReactNode;
   label: string;
-  confirm?: string;
+  confirm?: Confirm;
 }) {
   const [pending, start] = useTransition();
+  const [ask, dialog] = useConfirm(confirm);
   const [state, setState] = useState<{ done?: boolean; error?: string; fallback?: string }>({});
   return (
     <>
@@ -35,8 +36,8 @@ export function CopyLink({
         label={state.done ? 'Link kopiert' : label}
         size="sm"
         disabled={pending}
-        onClick={() => {
-          if (confirm && !window.confirm(confirm)) return;
+        onClick={async () => {
+          if (!(await ask())) return;
           start(async () => {
             const fd = new FormData();
             fd.set('eventId', String(eventId));
@@ -50,6 +51,7 @@ export function CopyLink({
           });
         }}
       />
+      {dialog}
       {(state.error || state.fallback) && (
         <div role="alert" className="fixed inset-x-0 bottom-6 z-50 mx-auto w-[min(520px,92vw)] rounded-xl bg-card p-3 text-[14px] shadow-xl ring-1 ring-separator">
           {state.error ? (
